@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgroLink BD — Farmer-to-Buyer Prototype</title>
+<title>KrishokerHaat (কৃষকের হাট) — Farmer-to-Buyer Prototype</title>
 <style>
 :root{--g:#1f7a4d;--gd:#14573a;--gl:#e7f4ec;--o:#e08a1e;--r:#c0392b;--t:#1d2a24;--m:#5b6b63;--b:#d8e3dc;--bg:#f6f9f7}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ th{color:var(--m);font-weight:600;font-size:12.5px;text-transform:uppercase;lett
 </head>
 <body>
 <header>
-  <h1>🌾 AgroLink BD <small id="tag"></small></h1>
+  <h1>🌾 KrishokerHaat <span style="font-weight:500;opacity:.9">· কৃষকের হাট</span> <small id="tag"></small></h1>
   <span id="who" class="muted" style="color:#d6efe0"></span>
   <button class="lang" id="langBtn">বাংলা</button>
 </header>
@@ -58,11 +58,11 @@ th{color:var(--m);font-weight:600;font-size:12.5px;text-transform:uppercase;lett
 <main id="app"></main>
 
 <script>
-/* ===== AgroLink BD prototype — research demo =====
+/* ===== KrishokerHaat prototype — research demo =====
    Data is stored in this browser only (localStorage). Not production-secure.
    Reference prices below are SAMPLE values: replace with DAM/TCB data for your thesis. */
 
-const KEY='agrolink_proto_v1';
+const KEY='krishokerhaat_proto_v1';
 /* Storage with in-memory fallback (private mode / blocked storage) */
 const _mem={};
 function mkStore(kind){let ok=false;try{const s=window[kind];s.setItem('_t','1');s.removeItem('_t');ok=true}catch(e){}
@@ -183,7 +183,7 @@ function refBadge(price,crop){const r=CROPS[crop]; if(!r)return''; const d=Math.
   return `<span class="pill ${d>5?'o':'b'}">${d>0?'+':''}${d}% vs ref ৳${r}</span>`}
 
 function vHome(){return `
-<div class="hero"><h2>🌾 AgroLink BD</h2><p class="muted">${t('Farmer-to-wholesale buyer marketplace (research prototype)')}</p></div>
+<div class="hero"><h2>🌾 KrishokerHaat<br><span style="font-size:22px;font-weight:600">কৃষকের হাট</span></h2><p class="muted">${t('Farmer-to-wholesale buyer marketplace (research prototype)')}</p></div>
 <div class="banner">Research prototype for an MSc thesis demonstration. Data stays in this browser. Reference prices are sample values, not real market prices.</div>
 <div class="grid">
  <div class="card">
@@ -306,8 +306,8 @@ document.addEventListener('click',async e=>{
   if(b.dataset.recv){buyerReceived(b.dataset.recv);return render()}
   if(b.dataset.job){jobStep(b.dataset.job);return render()}
   if(b.id==='csv'){const rows=[['time','user','role','type','detail'],...db.log.map(r=>[r.time,r.user,r.role,r.type,r.detail])];
-    download('agrolink_event_log.csv',rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
-  if(b.id==='json'){download('agrolink_data.json',JSON.stringify({...db,users:db.users.map(({pin,...u})=>u)},null,2),'application/json')}
+    download('krishokerhaat_event_log.csv',rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
+  if(b.id==='json'){download('krishokerhaat_data.json',JSON.stringify({...db,users:db.users.map(({pin,...u})=>u)},null,2),'application/json')}
   if(b.id==='reset'&&confirm('Delete ALL prototype data in this browser? This cannot be undone.')){db=fresh();save();me=null;SS.removeItem('agro_me');view='home';render()}
 });
 document.addEventListener('submit',async e=>{
@@ -322,4 +322,7 @@ render();
 </script>
 </body>
 </html>
+
+
+
 
