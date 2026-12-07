@@ -829,7 +829,7 @@ function render(){
   document.getElementById('foot').innerHTML=`<div class="wrap"><div class="fg">
    <div><h4 data-keep>🌾 KrishokerHaat · কৃষকের হাট</h4><p>A cooperative digital marketplace linking smallholder farmers, transport providers and wholesale buyers in Bangladesh.</p></div>
    <div><h4>Explore</h4><ul class="clean"><li><a href="#" data-go="market">Marketplace</a></li><li><a href="#" data-go="prices">Prices</a></li><li><a href="#" data-go="how">How it works</a></li></ul></div>
-   <div><h4>Research</h4><ul class="clean"><li>${esc(SITE.researcher)}</li><li>${esc(SITE.program)}</li><li>${esc(SITE.institute)}</li><li><a href="#" data-go="admin" data-keep>Admin</a></li></ul></div></div>
+   <div><h4>Research</h4><ul class="clean"><li>${esc(SITE.researcher)}</li><li>${esc(SITE.program)}</li><li>${esc(SITE.institute)}</li></ul></div></div>
    <div class="fine">© ${SITE.year} KrishokerHaat. ${lang==='bn'?'একাডেমিক গবেষণা প্রোটোটাইপ। নমুনা দাম ও ডেমো অ্যাকাউন্ট প্রকৃত নয়। তথ্য শুধু আপনার ব্রাউজারে সংরক্ষিত থাকে।':'Academic research prototype. Sample prices and demo accounts are not real. Data is stored in your browser only.'}</div></div>`;
   if(lang==='bn')['menu','app','foot'].forEach(id=>translateDOM(document.getElementById(id)));
   if(pendingScroll){const e=document.getElementById(pendingScroll);pendingScroll=null;if(e)e.scrollIntoView({behavior:'smooth'});}
@@ -952,7 +952,7 @@ doLogin=async function(f){
   try{setSess(await http('/auth/v1/token?grant_type=password','POST',{email:mail(phone),password:f.pin.value}))}
   catch(e){return notice('err',/credentials/i.test(e.message)?'Wrong phone or PIN.':e.message)}
   await refresh();
-  if(me){logEv('login');view='dash';dtab=firstTab(me.role)}
+  if(me){logEv('login');view=me.admin&&location.hash==='#admin'?'admin':'dash';dtab=firstTab(me.role)}
   else if(!flash){setSess(null);notice('err','No profile found for this number. Please use Register.')}};
 doLogout=function(){logEv('logout');setSess(null);me=null;view='home';dtab='';refresh().then(()=>{window._keep=true;render()})};
 
@@ -1042,6 +1042,9 @@ render=function(){renderBase();
   const fine=document.querySelector('#foot .fine');if(fine)fine.textContent='© '+SITE.year+' KrishokerHaat. '+(lang==='bn'?'একাডেমিক গবেষণা প্রোটোটাইপ। তথ্য একটি শেয়ার্ড অনলাইন ডাটাবেসে সংরক্ষিত হয়।':'Academic research prototype. Data is saved in a shared online database.');
   document.querySelectorAll('input[name=pin]').forEach(i=>{const l=i.previousElementSibling;if(l)l.textContent=lang==='bn'?'পিন (কমপক্ষে ৬ সংখ্যা)':'PIN (6+ digits)'})};
 db=fresh();ensureSettings();me=null;
+/* the admin page has no public link: it opens only from the address ...#admin */
+if(location.hash==='#admin')view='admin';
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin'){view='admin';render()}});
 render();
 refresh().then(()=>{window._keep=true;render()});
 </script>
