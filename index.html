@@ -831,6 +831,7 @@ function render(){
    <div><h4>Explore</h4><ul class="clean"><li><a href="#" data-go="market">Marketplace</a></li><li><a href="#" data-go="prices">Prices</a></li><li><a href="#" data-go="how">How it works</a></li></ul></div>
    <div><h4>Research</h4><ul class="clean"><li>${esc(SITE.researcher)}</li><li>${esc(SITE.program)}</li><li>${esc(SITE.institute)}</li></ul></div></div>
    <div class="fine">© ${SITE.year} KrishokerHaat. ${lang==='bn'?'একাডেমিক গবেষণা প্রোটোটাইপ। নমুনা দাম ও ডেমো অ্যাকাউন্ট প্রকৃত নয়। তথ্য শুধু আপনার ব্রাউজারে সংরক্ষিত থাকে।':'Academic research prototype. Sample prices and demo accounts are not real. Data is stored in your browser only.'}</div></div>`;
+  if(view!=='admin')['app','foot'].forEach(id=>applyTexts(document.getElementById(id)));
   if(lang==='bn')['menu','app','foot'].forEach(id=>translateDOM(document.getElementById(id)));
   if(pendingScroll){const e=document.getElementById(pendingScroll);pendingScroll=null;if(e)e.scrollIntoView({behavior:'smooth'});}
   else if(!window._keep) window.scrollTo(0,0);
@@ -1041,6 +1042,30 @@ render=function(){renderBase();
   const s=document.getElementById('seed');if(s&&s.previousElementSibling&&/demo/i.test(s.previousElementSibling.textContent))s.previousElementSibling.style.display='none';
   const fine=document.querySelector('#foot .fine');if(fine)fine.textContent='© '+SITE.year+' KrishokerHaat. '+(lang==='bn'?'একাডেমিক গবেষণা প্রোটোটাইপ। তথ্য একটি শেয়ার্ড অনলাইন ডাটাবেসে সংরক্ষিত হয়।':'Academic research prototype. Data is saved in a shared online database.');
   document.querySelectorAll('input[name=pin]').forEach(i=>{const l=i.previousElementSibling;if(l)l.textContent=lang==='bn'?'পিন (কমপক্ষে ৬ সংখ্যা)':'PIN (6+ digits)'})};
+/* ---- editable page texts: stored in site_settings.site.texts as {original English: {en, bn}} ---- */
+function textNodes(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);return a}
+function applyTexts(root){const T=(db.settings.site||{}).texts;if(!T)return;
+  textNodes(root).forEach(n=>{const k=n.nodeValue.trim(),o=Object.prototype.hasOwnProperty.call(T,k)&&T[k];if(o&&o[lang])n.nodeValue=n.nodeValue.replace(k,()=>o[lang])})}
+function homeTexts(){const keep=hTab,seen=new Set();
+  ['farmer','buyer','transporter'].forEach(h=>{hTab=h;const d=document.createElement('template');d.innerHTML=vHome();
+    textNodes(d.content).forEach(n=>{const k=n.nodeValue.trim();if(k.length>2&&/[A-Za-z]/.test(k)&&!n.parentElement?.closest('[data-keep]'))seen.add(k)})});
+  hTab=keep;
+  const mine=[SITE.researcher,SITE.supervisor,SITE.email,SITE.phone];return [...seen].filter(k=>!mine.includes(k))}
+function aTexts(){const T=db.settings.site.texts||{};
+  return `<div class="banner">Write your own version under any line, then press Save. An empty box keeps the original. English and Bangla are separate.</div>
+  <form id="fAdmTexts"><button class="btn">Save texts</button>${homeTexts().map(k=>`<div class="card" data-key="${esc(k)}"><p style="margin-top:0"><b>${esc(k)}</b></p><div class="row"><div><label>Your English text</label><textarea data-l="en" rows="2">${esc(T[k]?.en||'')}</textarea></div><div><label>Your Bangla text</label><textarea data-l="bn" rows="2" placeholder="${esc(BN2[k]||BN[k]||'')}">${esc(T[k]?.bn||'')}</textarea></div></div></div>`).join('')}<button class="btn">Save texts</button></form>`}
+ATABS.splice(ATABS.length-1,0,['texts','Page texts']);
+const vAdminTabs=vAdmin;
+vAdmin=function(){return isAdmin()&&atab==='texts'?`<div class="wrap page" data-keep><h2>Page texts</h2>${aTexts()}</div>`:vAdminTabs()};
+const adminSubmitBase=adminSubmit;
+adminSubmit=async function(f){
+  if(f.id!=='fAdmTexts')return adminSubmitBase(f);
+  if(!isAdmin())return;
+  const texts=Object.assign({},db.settings.site.texts);
+  f.querySelectorAll('[data-key]').forEach(c=>{const en=c.querySelector('[data-l=en]').value.trim(),bn=c.querySelector('[data-l=bn]').value.trim();
+    if(en||bn)texts[c.dataset.key]={en,bn};else delete texts[c.dataset.key]});
+  const site=Object.assign({},db.settings.site,{texts});
+  await act(async()=>{await change('PATCH','site_settings','id=eq.1',{site});alog('page_texts_saved');notice('ok','Texts saved for everyone.')})};
 db=fresh();ensureSettings();me=null;
 /* the admin page has no public link: it opens only from the address ...#admin */
 if(location.hash==='#admin')view='admin';
