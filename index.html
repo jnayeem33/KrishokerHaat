@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -124,7 +124,7 @@ ul.clean{list-style:none;padding:0;margin:0}ul.clean li{padding:3px 0}
 
 <script>
 /* ===== KrishokerHaat — research prototype =====
-   EDIT THE SITE BLOCK BELOW with your own details. Data is stored in the visitor's browser only.
+   EDIT THE SITE BLOCK BELOW with your own details. Data is stored in a shared Supabase database (see the SHARED DATABASE block near the end).
    Reference prices are SAMPLE values; replace with DAM/TCB data for your thesis. */
 const SITE={
   researcher:'[Your Name]',
@@ -141,14 +141,96 @@ const _mem={};
 function mkStore(kind){let ok=false;try{const s=window[kind];s.setItem('_t','1');s.removeItem('_t');ok=true}catch(e){}
   return {getItem:k=>ok?window[kind].getItem(k):(k in _mem?_mem[k]:null),setItem:(k,v)=>{ok?window[kind].setItem(k,v):_mem[k]=String(v)},removeItem:k=>{ok?window[kind].removeItem(k):delete _mem[k]}}}
 const LS=mkStore('localStorage'), SS=mkStore('sessionStorage');
-const CROPS={'Potato':32,'Tomato':45,'Onion':60,'Brinjal':50,'Cabbage':28,'Green chilli':110,'Rice (Miniket)':62,'Cauliflower':35,'Pumpkin':25};
-const DISTRICTS=['Bogura','Jashore','Jamalpur','Rangpur','Dinajpur','Rajshahi','Kushtia','Mymensingh','Narsingdi','Munshiganj','Dhaka','Chattogram','Khulna','Sylhet'];
+const CROPS0={'Potato':32,'Tomato':45,'Onion':60,'Brinjal':50,'Cabbage':28,'Green chilli':110,'Rice (Miniket)':62,'Cauliflower':35,'Pumpkin':25};
+let CROPS=Object.assign({},CROPS0);
+/* All 64 districts with their upazilas (and Dhaka city thanas). Verify against the official BBS/LGED list before publishing. */
+const UPAZILAS={
+ 'Barguna':['Amtali','Bamna','Barguna Sadar','Betagi','Patharghata','Taltali'],
+ 'Barishal':['Agailjhara','Babuganj','Bakerganj','Banaripara','Barishal Sadar','Gournadi','Hizla','Mehendiganj','Muladi','Wazirpur'],
+ 'Bhola':['Bhola Sadar','Burhanuddin','Char Fasson','Daulatkhan','Lalmohan','Manpura','Tazumuddin'],
+ 'Jhalokati':['Jhalokati Sadar','Kathalia','Nalchity','Rajapur'],
+ 'Patuakhali':['Bauphal','Dashmina','Dumki','Galachipa','Kalapara','Mirzaganj','Patuakhali Sadar','Rangabali'],
+ 'Pirojpur':['Bhandaria','Kawkhali','Mathbaria','Nazirpur','Nesarabad','Pirojpur Sadar','Zianagar'],
+ 'Bandarban':['Alikadam','Bandarban Sadar','Lama','Naikhongchhari','Rowangchhari','Ruma','Thanchi'],
+ 'Brahmanbaria':['Akhaura','Ashuganj','Bancharampur','Bijoynagar','Brahmanbaria Sadar','Kasba','Nabinagar','Nasirnagar','Sarail'],
+ 'Chandpur':['Chandpur Sadar','Faridganj','Haimchar','Haziganj','Kachua','Matlab Dakshin','Matlab Uttar','Shahrasti'],
+ 'Chattogram':['Anwara','Banshkhali','Boalkhali','Chandanaish','Fatikchhari','Hathazari','Karnaphuli','Lohagara','Mirsharai','Patiya','Rangunia','Raozan','Sandwip','Satkania','Sitakunda'],
+ 'Cumilla':['Barura','Brahmanpara','Burichang','Chandina','Chauddagram','Cumilla Adarsha Sadar','Cumilla Sadar Dakshin','Daudkandi','Debidwar','Homna','Laksam','Lalmai','Meghna','Monohargonj','Muradnagar','Nangalkot','Titas'],
+ "Cox's Bazar":['Chakaria',"Cox's Bazar Sadar",'Eidgaon','Kutubdia','Maheshkhali','Pekua','Ramu','Teknaf','Ukhia'],
+ 'Feni':['Chhagalnaiya','Daganbhuiyan','Feni Sadar','Fulgazi','Parshuram','Sonagazi'],
+ 'Khagrachhari':['Dighinala','Guimara','Khagrachhari Sadar','Lakshmichhari','Mahalchhari','Manikchhari','Matiranga','Panchhari','Ramgarh'],
+ 'Lakshmipur':['Kamalnagar','Lakshmipur Sadar','Raipur','Ramganj','Ramgati'],
+ 'Noakhali':['Begumganj','Chatkhil','Companiganj','Hatiya','Kabirhat','Noakhali Sadar','Senbagh','Sonaimuri','Subarnachar'],
+ 'Rangamati':['Baghaichhari','Barkal','Belaichhari','Juraichhari','Kaptai','Kawkhali','Langadu','Naniarchar','Rajasthali','Rangamati Sadar'],
+ 'Dhaka':['Dhamrai','Dohar','Keraniganj','Nawabganj','Savar','— Dhaka city thanas —','Adabor','Badda','Bangshal','Cantonment','Chawkbazar','Dakshinkhan','Demra','Dhanmondi','Gulshan','Jatrabari','Kafrul','Kamrangirchar','Khilgaon','Khilkhet','Kotwali','Lalbagh','Mirpur','Mohammadpur','Motijheel','New Market','Pallabi','Ramna','Sabujbagh','Shah Ali','Shahbag','Sher-e-Bangla Nagar','Sutrapur','Tejgaon (Karwan Bazar)','Uttara'],
+ 'Faridpur':['Alfadanga','Bhanga','Boalmari','Charbhadrasan','Faridpur Sadar','Madhukhali','Nagarkanda','Sadarpur','Saltha'],
+ 'Gazipur':['Gazipur Sadar','Kaliakair','Kaliganj','Kapasia','Sreepur'],
+ 'Gopalganj':['Gopalganj Sadar','Kashiani','Kotalipara','Muksudpur','Tungipara'],
+ 'Kishoreganj':['Austagram','Bajitpur','Bhairab','Hossainpur','Itna','Karimganj','Katiadi','Kishoreganj Sadar','Kuliarchar','Mithamain','Nikli','Pakundia','Tarail'],
+ 'Madaripur':['Dasar','Kalkini','Madaripur Sadar','Rajoir','Shibchar'],
+ 'Manikganj':['Daulatpur','Ghior','Harirampur','Manikganj Sadar','Saturia','Shivalaya','Singair'],
+ 'Munshiganj':['Gazaria','Lohajang','Munshiganj Sadar','Sirajdikhan','Sreenagar','Tongibari'],
+ 'Narayanganj':['Araihazar','Bandar','Narayanganj Sadar','Rupganj','Sonargaon'],
+ 'Narsingdi':['Belabo','Monohardi','Narsingdi Sadar','Palash','Raipura','Shibpur'],
+ 'Rajbari':['Baliakandi','Goalanda','Kalukhali','Pangsha','Rajbari Sadar'],
+ 'Shariatpur':['Bhedarganj','Damudya','Gosairhat','Naria','Shariatpur Sadar','Zajira'],
+ 'Tangail':['Basail','Bhuapur','Delduar','Dhanbari','Ghatail','Gopalpur','Kalihati','Madhupur','Mirzapur','Nagarpur','Sakhipur','Tangail Sadar'],
+ 'Bagerhat':['Bagerhat Sadar','Chitalmari','Fakirhat','Kachua','Mollahat','Mongla','Morrelganj','Rampal','Sarankhola'],
+ 'Chuadanga':['Alamdanga','Chuadanga Sadar','Damurhuda','Jibannagar'],
+ 'Jashore':['Abhaynagar','Bagherpara','Chaugachha','Jashore Sadar','Jhikargachha','Keshabpur','Manirampur','Sharsha'],
+ 'Jhenaidah':['Harinakunda','Jhenaidah Sadar','Kaliganj','Kotchandpur','Maheshpur','Shailkupa'],
+ 'Khulna':['Batiaghata','Dacope','Dighalia','Dumuria','Koyra','Paikgachha','Phultala','Rupsha','Terokhada'],
+ 'Kushtia':['Bheramara','Daulatpur','Khoksa','Kumarkhali','Kushtia Sadar','Mirpur'],
+ 'Magura':['Magura Sadar','Mohammadpur','Shalikha','Sreepur'],
+ 'Meherpur':['Gangni','Meherpur Sadar','Mujibnagar'],
+ 'Narail':['Kalia','Lohagara','Narail Sadar'],
+ 'Satkhira':['Assasuni','Debhata','Kalaroa','Kaliganj','Satkhira Sadar','Shyamnagar','Tala'],
+ 'Jamalpur':['Bakshiganj','Dewanganj','Islampur','Jamalpur Sadar','Madarganj','Melandaha','Sarishabari'],
+ 'Mymensingh':['Bhaluka','Dhobaura','Fulbaria','Gaffargaon','Gauripur','Haluaghat','Ishwarganj','Muktagachha','Mymensingh Sadar','Nandail','Phulpur','Tarakanda','Trishal'],
+ 'Netrokona':['Atpara','Barhatta','Durgapur','Kalmakanda','Kendua','Khaliajuri','Madan','Mohanganj','Netrokona Sadar','Purbadhala'],
+ 'Sherpur':['Jhenaigati','Nakla','Nalitabari','Sherpur Sadar','Sreebardi'],
+ 'Bogura':['Adamdighi','Bogura Sadar','Dhunat','Dhupchanchia','Gabtali','Kahaloo','Nandigram','Sariakandi','Shajahanpur','Sherpur','Shibganj','Sonatala'],
+ 'Joypurhat':['Akkelpur','Joypurhat Sadar','Kalai','Khetlal','Panchbibi'],
+ 'Naogaon':['Atrai','Badalgachhi','Dhamoirhat','Mahadebpur','Manda','Naogaon Sadar','Niamatpur','Patnitala','Porsha','Raninagar','Sapahar'],
+ 'Natore':['Bagatipara','Baraigram','Gurudaspur','Lalpur','Naldanga','Natore Sadar','Singra'],
+ 'Chapainawabganj':['Bholahat','Gomastapur','Nachole','Nawabganj Sadar','Shibganj'],
+ 'Pabna':['Atgharia','Bera','Bhangura','Chatmohar','Faridpur','Ishwardi','Pabna Sadar','Santhia','Sujanagar'],
+ 'Rajshahi':['Bagha','Bagmara','Charghat','Durgapur','Godagari','Mohanpur','Paba','Puthia','Tanore'],
+ 'Sirajganj':['Belkuchi','Chauhali','Kamarkhanda','Kazipur','Raiganj','Shahjadpur','Sirajganj Sadar','Tarash','Ullahpara'],
+ 'Dinajpur':['Birampur','Birganj','Biral','Bochaganj','Chirirbandar','Dinajpur Sadar','Ghoraghat','Hakimpur','Kaharole','Khansama','Nawabganj','Parbatipur','Phulbari'],
+ 'Gaibandha':['Fulchhari','Gaibandha Sadar','Gobindaganj','Palashbari','Sadullapur','Saghata','Sundarganj'],
+ 'Kurigram':['Bhurungamari','Char Rajibpur','Chilmari','Kurigram Sadar','Nageshwari','Phulbari','Rajarhat','Raumari','Ulipur'],
+ 'Lalmonirhat':['Aditmari','Hatibandha','Kaliganj','Lalmonirhat Sadar','Patgram'],
+ 'Nilphamari':['Dimla','Domar','Jaldhaka','Kishoreganj','Nilphamari Sadar','Saidpur'],
+ 'Panchagarh':['Atwari','Boda','Debiganj','Panchagarh Sadar','Tetulia'],
+ 'Rangpur':['Badarganj','Gangachara','Kaunia','Mithapukur','Pirgachha','Pirganj','Rangpur Sadar','Taraganj'],
+ 'Thakurgaon':['Baliadangi','Haripur','Pirganj','Ranisankail','Thakurgaon Sadar'],
+ 'Habiganj':['Ajmiriganj','Bahubal','Baniachong','Chunarughat','Habiganj Sadar','Lakhai','Madhabpur','Nabiganj','Sayestaganj'],
+ 'Moulvibazar':['Barlekha','Juri','Kamalganj','Kulaura','Moulvibazar Sadar','Rajnagar','Sreemangal'],
+ 'Sunamganj':['Bishwamvarpur','Chhatak','Dakshin Sunamganj','Derai','Dharamapasha','Dowarabazar','Jagannathpur','Jamalganj','Sullah','Sunamganj Sadar','Tahirpur'],
+ 'Sylhet':['Balaganj','Beanibazar','Bishwanath','Companiganj','Dakshin Surma','Fenchuganj','Golapganj','Gowainghat','Jaintiapur','Kanaighat','Osmani Nagar','Sylhet Sadar','Zakiganj']
+};
+const DISTRICTS=Object.keys(UPAZILAS).sort((a,b)=>a.localeCompare(b));
+/* Full crop list shown in dropdowns. Reference prices exist only for crops listed in CROPS above. */
+const CROP_GROUPS={
+ 'Vegetables':['Potato','Tomato','Onion','Brinjal','Cabbage','Cauliflower','Pumpkin','Green chilli','Cucumber','Bitter gourd','Bottle gourd','Okra (Ladyfinger)','Pointed gourd (Patal)','Ridge gourd','Snake gourd','Spinach','Red amaranth','Radish','Carrot','Country bean','Yardlong bean','French bean','Sweet potato','Arum (Kochu)','Capsicum','Green papaya','Drumstick','Lemon','Coriander leaves'],
+ 'Cereals':['Rice (Miniket)','Rice (Aman)','Rice (Boro)','Rice (Aus)','Wheat','Maize'],
+ 'Pulses':['Lentil (Masur)','Mung bean','Chickpea','Grass pea (Khesari)','Black gram (Mashkalai)','Pigeon pea'],
+ 'Oilseeds & fibre':['Mustard','Sesame','Groundnut','Sunflower','Soybean','Jute'],
+ 'Fruits':['Mango','Banana','Jackfruit','Litchi','Guava','Papaya','Watermelon','Melon','Pineapple','Orange (Malta)','Coconut','Pomelo (Jambura)','Date','Betel nut'],
+ 'Spices':['Garlic','Ginger','Turmeric','Dry chilli','Coriander seed','Cumin']
+};
+const ALL_CROPS=[].concat(...Object.values(CROP_GROUPS));
+function cropOptions(sel,all){return (all?`<option value="">${t('All crops')}</option>`:'')+Object.entries(CROP_GROUPS).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('')}</optgroup>`).join('')}
+function distOptions(sel,all){return `<option value="">${all?t('All districts'):t('Select district')}</option>`+DISTRICTS.map(d=>`<option ${d===sel?'selected':''}>${esc(d)}</option>`).join('')}
+function upzOptions(d,sel,all){const L=UPAZILAS[d]||[];return `<option value="">${all?t('All upazilas / thanas'):t('Select upazila / thana')}</option>`+L.map(u=>u.startsWith('—')?`<option disabled>${esc(u)}</option>`:`<option ${u===sel?'selected':''}>${esc(u)}</option>`).join('')}
+function placeStr(o){return [o.location,o.upazila,o.district].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ')}
 const BN={
  'Home':'হোম','How it works':'কীভাবে কাজ করে','Marketplace':'বাজার','Prices':'দাম','Research':'গবেষণা','Contact':'যোগাযোগ',
  'Login / Register':'লগইন / নিবন্ধন','Dashboard':'ড্যাশবোর্ড','Logout':'লগআউট',
  'Sell directly. Earn fairly.':'সরাসরি বিক্রি করুন, ন্যায্য দাম পান',
  'A cooperative digital marketplace that connects farmers, transport providers and city wholesale buyers, with fewer layers in between.':'কৃষক, পরিবহন সেবাদাতা ও শহরের পাইকারি ক্রেতাদের সংযুক্ত করা একটি সমবায়ভিত্তিক ডিজিটাল বাজার।',
- 'I am a farmer':'আমি কৃষক','Browse crops':'ফসল দেখুন','Register as a wholesale buyer':'পাইকারি ক্রেতা হিসেবে নিবন্ধন','Transport provider?':'পরিবহন সেবাদাতা?','Register your trucks':'আপনার ট্রাক নিবন্ধন করুন','Register as a farmer':'কৃষক হিসেবে নিবন্ধন',
+ 'I am a farmer':'আমি কৃষক','Browse crops':'ফসল দেখুন','All crops':'সব ফসল','Select district':'জেলা বাছুন','All upazilas / thanas':'সব উপজেলা / থানা','Select upazila / thana':'উপজেলা / থানা বাছুন','Upazila / Thana':'উপজেলা / থানা','open listings found':'টি চালু তালিকা পাওয়া গেছে','Village / pickup point (optional)':'গ্রাম / সংগ্রহস্থল (ঐচ্ছিক)','Register as a wholesale buyer':'পাইকারি ক্রেতা হিসেবে নিবন্ধন','Transport provider?':'পরিবহন সেবাদাতা?','Register your trucks':'আপনার ট্রাক নিবন্ধন করুন','Register as a farmer':'কৃষক হিসেবে নিবন্ধন',
  'Farmers':'কৃষক','Open listings':'চালু তালিকা','Kg available':'মজুদ (কেজি)','Orders placed':'অর্ডার',
  'Phone number':'ফোন নম্বর','PIN (4+ digits)':'পিন (৪+ সংখ্যা)','Full name':'পুরো নাম','I am a':'আমি একজন','Farmer':'কৃষক',
  'Wholesale buyer':'পাইকারি ক্রেতা','Transport provider':'পরিবহন সেবাদাতা','District':'জেলা','Login':'লগইন','Register':'নিবন্ধন',
@@ -226,7 +308,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function fresh(){return{users:[],listings:[],orders:[],trucks:[],log:[],seq:1}}
 function load(){try{return JSON.parse(LS.getItem(KEY))||fresh()}catch(e){return fresh()}}
 let db=load(), me=null, view='home', authTab='login', authRole='farmer', flash=null, dtab='', hTab='farmer', pendingScroll=null;
-const sid=SS.getItem('kh_me'); if(sid) me=db.users.find(u=>u.id===sid)||null;
+function ensureSettings(){const s=db.settings=db.settings||{};
+  if(s.announcement===undefined)s.announcement='';if(s.regOpen===undefined)s.regOpen=true;if(s.orderOpen===undefined)s.orderOpen=true;
+  s.site=s.site||{};Object.assign(SITE,s.site);
+  if(s.crops&&Object.keys(s.crops).length)CROPS=Object.assign({},s.crops)}
+ensureSettings();
+const sid=SS.getItem('kh_me'); if(sid) me=db.users.find(u=>u.id===sid&&!u.suspended)||null;
 function save(){LS.setItem(KEY,JSON.stringify(db))}
 function nid(p){return p+(db.seq++)}
 function logEv(type,detail){db.log.push({time:new Date().toISOString(),user:me?me.id:'',role:me?me.role:'',type,detail:detail||''});save()}
@@ -242,24 +329,28 @@ const firstTab=r=>r==='farmer'?'listings':r==='buyer'?'orders':'jobs';
 
 /* ---------- actions ---------- */
 async function doRegister(f){
-  const name=f.name.value.trim(), phone=f.phone.value.trim(), pin=f.pin.value, role=f.role.value, district=f.district.value;
+  if(!db.settings.regOpen) return notice('err','New registrations are temporarily closed.');
+  const name=f.name.value.trim(), phone=f.phone.value.trim(), pin=f.pin.value, role=f.role.value, district=f.district.value, upazila=f.upazila.value;
   if(!name||!/^01\d{9}$/.test(phone)) return notice('err','Enter a name and a Bangladeshi mobile number (01XXXXXXXXX).');
+  if(!district||!upazila) return notice('err','Please choose your district and upazila / thana.');
   if(pin.length<4) return notice('err','PIN must be at least 4 digits.');
   if(db.users.some(u=>u.phone===phone)) return notice('err','This phone number is already registered.');
-  const u={id:nid('U'),name,phone,role,district,pin:await hashPin(pin,phone),created:new Date().toISOString()};
+  const u={id:nid('U'),name,phone,role,district,upazila,pin:await hashPin(pin,phone),created:new Date().toISOString()};
   db.users.push(u); me=u; SS.setItem('kh_me',u.id); logEv('register',role);
   view='dash'; dtab=firstTab(role); notice('ok','Welcome, '+name+'!');
 }
 async function doLogin(f){
   const phone=f.phone.value.trim(), u=db.users.find(x=>x.phone===phone);
   if(!u||u.pin!==await hashPin(f.pin.value,phone)) return notice('err','Wrong phone or PIN.');
+  if(u.suspended) return notice('err','This account is suspended. Please contact the administrator.');
   me=u; SS.setItem('kh_me',u.id); logEv('login'); view='dash'; dtab=firstTab(u.role);
 }
 function doLogout(){logEv('logout');me=null;SS.removeItem('kh_me');view='home';dtab=''}
 function addListing(f){
   const qty=+f.qty.value, price=+f.price.value;
   if(!(qty>0)||!(price>0)) return notice('err','Quantity and price must be positive numbers.');
-  const l={id:nid('L'),farmerId:me.id,crop:f.crop.value,qty,qty0:qty,price,harvest:f.harvest.value||today(),district:me.district,location:f.location.value.trim()||me.district,notes:f.notes.value.trim(),status:'open',created:new Date().toISOString()};
+  if(!f.district.value||!f.upazila.value) return notice('err','Please choose the district and upazila / thana where the crop is.');
+  const l={id:nid('L'),farmerId:me.id,crop:f.crop.value,qty,qty0:qty,price,harvest:f.harvest.value||today(),district:f.district.value,upazila:f.upazila.value,location:f.location.value.trim(),notes:f.notes.value.trim(),status:'open',created:new Date().toISOString()};
   db.listings.push(l); logEv('listing_created',l.crop+' '+qty+'kg @'+price); notice('ok','Listing saved.');
 }
 function delListing(id){const l=db.listings.find(x=>x.id===id);if(!l||l.farmerId!==me.id)return;
@@ -267,6 +358,7 @@ function delListing(id){const l=db.listings.find(x=>x.id===id);if(!l||l.farmerId
   db.listings=db.listings.filter(x=>x.id!==id); logEv('listing_removed',id)}
 function placeOrder(f,lid){
   const l=db.listings.find(x=>x.id===lid), qty=+f.qty.value;
+  if(!db.settings.orderOpen) return notice('err','New orders are temporarily paused.');
   if(!l||l.status!=='open') return notice('err','Listing not available.');
   if(!(qty>0)||qty>l.qty) return notice('err','Quantity must be between 1 and '+l.qty+' kg.');
   const mode=f.truck.value, dest=f.dest.value.trim();
@@ -281,7 +373,7 @@ function farmerDecide(oid,ok){
   if(!l||o.qty>l.qty) return notice('err','Not enough quantity left.');
   l.qty-=o.qty; if(l.qty<=0)l.status='sold'; o.status='accepted'; logEv('order_accepted',oid);
   if(o.truckMode==='platform'){
-    db.trucks.push({id:nid('T'),orderId:o.id,from:l.location+', '+l.district,to:o.dest,date:o.pickupDate,qty:o.qty,crop:o.crop,status:'open',transporterId:null});
+    db.trucks.push({id:nid('T'),orderId:o.id,from:placeStr(l),to:o.dest,date:o.pickupDate,qty:o.qty,crop:o.crop,status:'open',transporterId:null});
     o.status='truck'; logEv('truck_requested',oid);
   }
 }
@@ -301,7 +393,7 @@ function seedDemo(){
     const B=[await mk('Dhaka Fresh Wholesale','01800000001','buyer','Dhaka'),await mk('Karwan Bazar Traders','01800000002','buyer','Dhaka')];
     const T=[await mk('Rafiq Truck Service','01900000001','transporter','Bogura'),await mk('Jashore Carriers','01900000002','transporter','Jashore')];
     db.users.push(...F,...B,...T);
-    const mkL=(f,crop,qty,price,loc)=>db.listings.push({id:nid('L'),farmerId:f.id,crop,qty,qty0:qty,price,harvest:today(),district:f.district,location:loc,notes:'Demo listing',status:'open',created:new Date().toISOString()});
+    const mkL=(f,crop,qty,price,loc)=>db.listings.push({id:nid('L'),farmerId:f.id,crop,qty,qty0:qty,price,harvest:today(),district:f.district,upazila:loc,location:'',notes:'Demo listing',status:'open',created:new Date().toISOString()});
     mkL(F[0],'Potato',3000,29,'Shibganj');mkL(F[0],'Cauliflower',800,32,'Sherpur');
     mkL(F[1],'Tomato',1500,41,'Jhikargachha');mkL(F[1],'Brinjal',1000,46,'Sharsha');
     mkL(F[2],'Green chilli',400,100,'Islampur');mkL(F[2],'Pumpkin',2000,22,'Madarganj');
@@ -314,13 +406,14 @@ const STEPS=['Pending','Accepted','Truck requested','In transit','Delivered'];
 function stepIndex(s){return {pending:0,accepted:1,truck:2,transit:3,delivered:4}[s]??-1}
 function timeline(o){const i=stepIndex(o.status);
   if(o.status==='rejected') return '<span class="pill r">Rejected</span>';
+  if(o.status==='cancelled') return '<span class="pill r">Cancelled</span>';
   return '<div class="tl">'+STEPS.map((s,k)=>`<span class="${k<=i?'done':''}">${t(s)}</span>`).join('')+'</div>'}
 function refBadge(price,crop){const r=CROPS[crop]; if(!r)return''; const d=Math.round((price-r)/r*100);
   return `<span class="pill ${d>5?'o':'b'}">${d>0?'+':''}${d}% vs ref ৳${r}</span>`}
 function listingCard(l,withOrder){
   return `<div class="card"><b>${esc(l.crop)}</b> · <span class="muted">${esc(userName(l.farmerId))}</span>
    <div class="big">${money(l.price)}<span class="muted">/kg</span></div>${refBadge(l.price,l.crop)}
-   <div class="muted">${t('Available')}: ${l.qty} kg · ${esc(l.location)}, ${esc(l.district)}<br>Harvest ${esc(l.harvest)}${l.notes?'<br>'+esc(l.notes):''}</div>
+   <div class="muted">${t('Available')}: ${l.qty} kg · ${esc(placeStr(l))}<br>Harvest ${esc(l.harvest)}${l.notes?'<br>'+esc(l.notes):''}</div>
    ${withOrder?orderForm(l):''}</div>`}
 function orderForm(l){
   if(!me) return `<button class="btn sm" data-go="auth" data-tab="reg" data-role="buyer">Register as a buyer to order</button><button class="btn sm sec" data-go="auth" data-tab="login">Log in</button>`;
@@ -431,12 +524,15 @@ ${latest.length?`<section class="s"><div class="wrap"><div class="eyebrow">${t('
 }
 
 function vMarket(){
-  const q=(window._q||'').toLowerCase(), dsel=window._d||'';
-  const L=db.listings.filter(l=>l.status==='open'&&l.qty>0&&(!q||l.crop.toLowerCase().includes(q))&&(!dsel||l.district===dsel));
+  const csel=window._c||'', dsel=window._d||'', usel=window._u||'';
+  const L=db.listings.filter(l=>l.status==='open'&&l.qty>0&&(!csel||l.crop===csel)&&(!dsel||l.district===dsel)&&(!usel||l.upazila===usel));
   return `<div class="wrap page"><h2>${t('Marketplace')}</h2>
   ${!db.listings.length?'<div class="banner">No crops yet. Go to Home → Load demo data, or log in as a farmer and add one.</div>':''}
-  <div class="card" style="margin-bottom:14px"><div class="row"><div><label>${t('Search crop')}</label><input id="q" value="${esc(window._q||'')}"></div>
-  <div><label>${t('District')}</label><select id="d"><option value="">${t('All districts')}</option>${DISTRICTS.map(d=>`<option ${d===dsel?'selected':''}>${d}</option>`).join('')}</select></div></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="row3">
+  <div><label>${t('Crop')}</label><select id="cf">${cropOptions(csel,true)}</select></div>
+  <div><label>${t('District')}</label><select id="d">${distOptions(dsel,true)}</select></div>
+  <div><label>${t('Upazila / Thana')}</label><select id="u" ${dsel?'':'disabled'}>${upzOptions(dsel,usel,true)}</select></div></div>
+  <p class="muted" style="margin:8px 0 0">${L.length} ${t('open listings found')}</p></div>
   <div class="grid">${L.map(l=>listingCard(l,true)).join('')||'<p class="muted">No open listings match.</p>'}</div></div>`}
 
 function vPrices(){
@@ -456,7 +552,8 @@ function vAuth(){return `<div class="wrap page"><div class="card authbox">
   <form id="fReg"><label>${t('Full name')}</label><input name="name" required>
   <label>${t('Phone number')}</label><input name="phone" inputmode="numeric" placeholder="01XXXXXXXXX" required>
   <div class="row"><div><label>${t('I am a')}</label><select name="role"><option value="farmer" ${authRole==='farmer'?'selected':''}>${t('Farmer')}</option><option value="buyer" ${authRole==='buyer'?'selected':''}>${t('Wholesale buyer')}</option><option value="transporter" ${authRole==='transporter'?'selected':''}>${t('Transport provider')}</option></select></div>
-  <div><label>${t('District')}</label><select name="district">${DISTRICTS.map(d=>`<option>${d}</option>`).join('')}</select></div></div>
+  <div><label>${t('District')}</label><select name="district" data-dist="reg" required>${distOptions('',false)}</select></div></div>
+  <label>${t('Upazila / Thana')}</label><select name="upazila" data-upz="reg" required>${upzOptions('','',false)}</select>
   <label>${t('PIN (4+ digits)')}</label><input name="pin" type="password" required><button class="btn">${t('Register')}</button></form>`}
   <hr style="border:0;border-top:1px solid var(--b);margin:18px 0">
   <p class="muted"><b>Try the demo:</b> load sample accounts (PIN 1234), then log in with farmer 01700000001, buyer 01800000001 or transporter 01900000001.</p>
@@ -466,17 +563,19 @@ function vAuth(){return `<div class="wrap page"><div class="card authbox">
 function dListings(){
   const mine=db.listings.filter(l=>l.farmerId===me.id);
   return `<div class="card" style="margin-bottom:14px"><h3>${t('Add a crop listing')}</h3><form id="fList">
-  <div class="row3"><div><label>${t('Crop')}</label><select name="crop">${Object.keys(CROPS).map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <div class="row3"><div><label>${t('Crop')}</label><select name="crop">${cropOptions('',false)}</select></div>
   <div><label>${t('Quantity (kg)')}</label><input name="qty" type="number" min="1" required></div>
   <div><label>${t('Your price (BDT/kg)')}</label><input name="price" type="number" min="1" step="0.5" required></div></div>
-  <div class="row"><div><label>${t('Harvest date')}</label><input name="harvest" type="date" value="${today()}"></div>
-  <div><label>${t('Pickup location (village/upazila)')}</label><input name="location" placeholder="e.g. Shibganj"></div></div>
+  <div class="row3"><div><label>${t('District')}</label><select name="district" data-dist="lst" required>${distOptions(me.district||'',false)}</select></div>
+  <div><label>${t('Upazila / Thana')}</label><select name="upazila" data-upz="lst" required>${upzOptions(me.district||'',me.upazila||'',false)}</select></div>
+  <div><label>${t('Village / pickup point (optional)')}</label><input name="location" placeholder="e.g. village name"></div></div>
+  <div class="row"><div><label>${t('Harvest date')}</label><input name="harvest" type="date" value="${today()}"></div><div></div></div>
   <label>${t('Notes')}</label><input name="notes" placeholder="grade, packing, ...">
   <button class="btn">${t('Save listing')}</button></form></div>
   <h3>${t('My listings')} (${mine.length})</h3>
   <div class="grid">${mine.map(l=>`<div class="card"><b>${esc(l.crop)}</b> <span class="pill ${l.status==='open'?'':'o'}">${esc(l.status)}</span>
    <div class="big">${money(l.price)}<span class="muted">/kg</span></div>${refBadge(l.price,l.crop)}
-   <div class="muted">${t('Available')}: ${l.qty} / ${l.qty0} kg<br>${esc(l.location)}, ${esc(l.district)}<br>Harvest ${esc(l.harvest)}</div>
+   <div class="muted">${t('Available')}: ${l.qty} / ${l.qty0} kg<br>${esc(placeStr(l))}<br>Harvest ${esc(l.harvest)}</div>
    <button class="btn sm red" data-del="${l.id}">Remove</button></div>`).join('')||'<p class="muted">No listings yet.</p>'}</div>`}
 
 function dOrders(){
@@ -522,22 +621,215 @@ function vDash(){
 
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 
+/* ================= ADMIN PANEL =================
+   Manages the data stored in THIS browser. The admin password is a convenience lock only (no server). */
+const AKEY='kh_admin_v1', FLT={};
+let atab='overview';
+const ATABS=[['overview','Overview'],['users','Users'],['listings','Listings'],['orders','Orders'],['trucks','Truck jobs'],['prices','Reference prices'],['log','Activity log'],['settings','Site settings'],['data','Data & backup']];
+let isAdmin=()=>SS.getItem('kh_admin')==='1';
+function alog(type,detail){db.log.push({time:new Date().toISOString(),user:'ADMIN',role:'admin',type,detail:detail||''});save()}
+const adminRec=()=>{try{return JSON.parse(LS.getItem(AKEY))}catch(e){return null}};
+async function adminSetup(f){const p=f.pw.value;
+  if(p.length<6||p!==f.pw2.value) return notice('err','Use at least 6 characters and type the same password twice.');
+  const salt=Math.random().toString(36).slice(2);LS.setItem(AKEY,JSON.stringify({salt,hash:await hashPin(p,'admin:'+salt)}));
+  SS.setItem('kh_admin','1');alog('admin_setup');atab='overview';notice('ok','Admin password created for this browser.')}
+async function adminLogin(f){const r=adminRec();
+  if(!r||await hashPin(f.pw.value,'admin:'+r.salt)!==r.hash) return notice('err','Wrong admin password.');
+  SS.setItem('kh_admin','1');alog('admin_login');atab='overview'}
+const fdt=s=>s?String(s).replace('T',' ').slice(0,16):'';
+function stBadge(s){const c={open:'',sold:'o',closed:'r',pending:'o',accepted:'',truck:'b',transit:'b',delivered:'',rejected:'r',cancelled:'r',assigned:'b',suspended:'r',active:''}[s]||'';return `<span class="pill ${c}">${esc(s)}</span>`}
+function tbl(head,rows,empty){return `<div style="overflow-x:auto"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')||`<tr><td colspan="${head.length}" class="muted">${empty||'Nothing here yet.'}</td></tr>`}</table></div>`}
+const ab=(act,label,cls)=>`<button class="btn sm ${cls||'sec'}" data-adm="${esc(act)}">${label}</button>`;
+function abar(label,val,max){return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:130px;font-size:13px">${esc(label)}</span><div style="flex:1;background:#eef2ef;border-radius:6px;height:14px"><div style="width:${max?Math.round(val/max*100):0}%;background:var(--g);height:14px;border-radius:6px"></div></div><b style="width:70px;text-align:right;font-size:13px">${val}</b></div>`}
+const ACTIVE_O=['pending','accepted','truck','transit'];
+
+function aOverview(){
+  const U=db.users,L=db.listings,O=db.orders,T=db.trucks,open=L.filter(l=>l.status==='open'&&l.qty>0);
+  const byS={};O.forEach(o=>byS[o.status]=(byS[o.status]||0)+1);
+  const won=O.filter(o=>['accepted','truck','transit','delivered'].includes(o.status)), gmv=won.reduce((s,o)=>s+o.total,0);
+  const wr=O.filter(o=>o.refPrice), gap=wr.length?Math.round(wr.reduce((s,o)=>s+(o.price-o.refPrice)/o.refPrice*100,0)/wr.length):null;
+  const ck={};open.forEach(l=>ck[l.crop]=(ck[l.crop]||0)+l.qty);const ckr=Object.entries(ck).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const dk={};open.forEach(l=>dk[l.district]=(dk[l.district]||0)+l.qty);const dkr=Object.entries(dk).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const ev24=db.log.filter(e=>Date.now()-new Date(e.time).getTime()<864e5).length;
+  const k=(a,b)=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`;
+  return `<div class="stats" style="margin-top:0">${k(U.length,'Users ('+U.filter(u=>u.role==='farmer').length+' farmers · '+U.filter(u=>u.role==='buyer').length+' buyers · '+U.filter(u=>u.role==='transporter').length+' transporters)')}${k(open.length,'Open listings')}${k(open.reduce((s,l)=>s+l.qty,0).toLocaleString('en-US'),'Kg available')}${k(O.length,'Orders ('+(byS.pending||0)+' pending)')}${k(money(gmv),'Accepted order value')}${k(T.filter(j=>j.status==='open').length,'Open truck requests')}${k(gap===null?'—':(gap>0?'+':'')+gap+'%','Avg order price vs reference')}${k(ev24,'Events in last 24h')}</div>
+  <div class="grid" style="margin-top:16px"><div class="card"><h3>Orders by status</h3>${Object.keys(byS).length?Object.entries(byS).map(([s,n])=>abar(s,n,O.length)).join(''):'<p class="muted">No orders yet.</p>'}</div>
+  <div class="card"><h3>Open stock by crop (kg)</h3>${ckr.length?ckr.map(([c,n])=>abar(c,n,ckr[0][1])).join(''):'<p class="muted">No open listings.</p>'}</div>
+  <div class="card"><h3>Open stock by district (kg)</h3>${dkr.length?dkr.map(([c,n])=>abar(c,n,dkr[0][1])).join(''):'<p class="muted">No open listings.</p>'}</div></div>
+  <div class="card" style="margin-top:16px"><h3>Latest activity (inputs and actions)</h3>${tbl(['Time','Who','Role','Event','Detail'],db.log.slice(-12).reverse().map(e=>`<tr><td>${fdt(e.time)}</td><td>${esc(e.user?(e.user==='ADMIN'?'ADMIN':userName(e.user)):'—')}</td><td>${esc(e.role)}</td><td>${esc(e.type)}</td><td>${esc(e.detail)}</td></tr>`))}</div>`}
+
+function aUsers(){
+  const q=(FLT.uq||'').toLowerCase(),rf=FLT.ur||'';
+  const U=db.users.filter(u=>(!rf||u.role===rf)&&(!q||[u.name,u.phone,u.district,u.upazila].join(' ').toLowerCase().includes(q)));
+  return `<div class="card"><div class="row"><div><label>Search</label><input data-flt="uq" value="${esc(FLT.uq||'')}" placeholder="name, phone, district"></div>
+  <div><label>Role</label><select data-flt="ur"><option value="">All roles</option>${['farmer','buyer','transporter'].map(r=>`<option ${rf===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+  <p class="muted">${U.length} of ${db.users.length} users</p>
+  ${tbl(['ID','Name','Phone','Role','Place','Joined','Status','Actions'],U.map(u=>`<tr><td>${esc(u.id)}</td><td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${esc(u.role)}</td><td>${esc([u.upazila,u.district].filter(Boolean).join(', '))}</td><td>${fdt(u.created)}</td><td>${stBadge(u.suspended?'suspended':'active')}</td><td style="white-space:nowrap">${ab('user:toggle:'+u.id,u.suspended?'Activate':'Suspend')}${ab('user:pin:'+u.id,'Reset PIN')}${ab('user:del:'+u.id,'Delete','red')}</td></tr>`))}
+  ${ab('csv:users','Download CSV')}</div>`}
+
+function aListings(){
+  const q=(FLT.lq||'').toLowerCase(),sf=FLT.ls||'';
+  const L=db.listings.filter(l=>(!sf||l.status===sf)&&(!q||[l.crop,l.district,l.upazila,userName(l.farmerId)].join(' ').toLowerCase().includes(q)));
+  return `<div class="card"><div class="row"><div><label>Search</label><input data-flt="lq" value="${esc(FLT.lq||'')}" placeholder="crop, farmer, district"></div>
+  <div><label>Status</label><select data-flt="ls"><option value="">All</option>${['open','sold','closed'].map(r=>`<option ${sf===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+  <p class="muted">${L.length} of ${db.listings.length} listings</p>
+  ${tbl(['ID','Farmer','Crop','Qty (kg)','Price','Place','Harvest','Status','Actions'],L.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(userName(l.farmerId))}</td><td>${esc(l.crop)}</td><td>${l.qty} / ${l.qty0}</td><td>${money(l.price)} ${refBadge(l.price,l.crop)}</td><td>${esc(placeStr(l))}</td><td>${esc(l.harvest)}</td><td>${stBadge(l.status)}</td><td style="white-space:nowrap">${ab('lst:edit:'+l.id,'Edit')}${ab('lst:toggle:'+l.id,l.status==='open'?'Close':'Reopen')}${ab('lst:del:'+l.id,'Delete','red')}</td></tr>`))}
+  ${ab('csv:listings','Download CSV')}</div>`}
+
+function aOrders(){
+  const sf=FLT.os||'';const O=db.orders.filter(o=>!sf||o.status===sf).slice().reverse();
+  const stat=['pending','accepted','truck','transit','delivered','rejected','cancelled'];
+  return `<div class="card"><div class="row"><div><label>Status</label><select data-flt="os"><option value="">All</option>${stat.map(r=>`<option ${sf===r?'selected':''}>${r}</option>`).join('')}</select></div><div></div></div>
+  <p class="muted">${O.length} of ${db.orders.length} orders</p>
+  ${tbl(['ID','Crop','Qty','Total','Farmer','Buyer','Transport','Pickup','Status','Actions'],O.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.crop)}</td><td>${o.qty} kg</td><td>${money(o.total)} ${refBadge(o.price,o.crop)}</td><td>${esc(userName(o.farmerId))}</td><td>${esc(userName(o.buyerId))}</td><td>${o.truckMode==='platform'?'Platform → '+esc(o.dest):'Own truck'}</td><td>${esc(o.pickupDate)}</td><td>${stBadge(o.status)}</td><td style="white-space:nowrap">${o.status==='pending'?ab('ord:accept:'+o.id,'Accept')+ab('ord:reject:'+o.id,'Reject','red'):''}${['accepted','truck','transit'].includes(o.status)?ab('ord:deliver:'+o.id,'Mark delivered')+ab('ord:cancel:'+o.id,'Cancel','red'):''}</td></tr>`))}
+  ${ab('csv:orders','Download CSV')}</div>`}
+
+function aTrucks(){
+  return `<div class="card"><p class="muted">${db.trucks.length} truck jobs</p>
+  ${tbl(['ID','Order','Crop','Qty','From','To','Pickup','Transporter','Status','Actions'],db.trucks.slice().reverse().map(j=>`<tr><td>${esc(j.id)}</td><td>${esc(j.orderId)}</td><td>${esc(j.crop)}</td><td>${j.qty} kg</td><td>${esc(j.from)}</td><td>${esc(j.to)}</td><td>${esc(j.date)}</td><td>${j.transporterId?esc(userName(j.transporterId)):'—'}</td><td>${stBadge(j.status)}</td><td style="white-space:nowrap">${['assigned','transit'].includes(j.status)?ab('trk:unassign:'+j.id,'Unassign'):''}${['open','assigned','transit'].includes(j.status)?ab('trk:cancel:'+j.id,'Cancel','red'):''}${ab('trk:del:'+j.id,'Delete','red')}</td></tr>`))}
+  ${ab('csv:trucks','Download CSV')}</div>`}
+
+function aPrices(){
+  const rows=Object.entries(CROPS).map(([c,p])=>`<tr><td>${esc(c)}</td><td><input data-crop="${esc(c)}" type="number" min="1" step="0.5" value="${p}" style="width:110px"></td><td>${db.listings.filter(l=>l.crop===c&&l.status==='open').length}</td><td>${ab('crop:del:'+c,'Remove','red')}</td></tr>`);
+  const free=ALL_CROPS.filter(c=>!(c in CROPS));
+  return `<div class="banner">These are the reference prices buyers see next to every listing. Replace the sample values with real DAM/TCB wholesale prices (BDT/kg).</div>
+  <div class="card"><form id="fAdmPrices">${tbl(['Crop','Reference price (BDT/kg)','Open listings',''],rows)}<button class="btn">Save all prices</button></form></div>
+  <div class="card"><h3>Add a crop price</h3><form id="fAdmAddCrop"><div class="row3"><div><label>Crop</label><select name="crop"><option value="">Choose…</option>${free.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><label>Price (BDT/kg)</label><input name="price" type="number" min="1" step="0.5"></div><div></div></div><button class="btn">Add</button></form></div>`}
+
+function aLog(){
+  const q=(FLT.gq||'').toLowerCase();
+  const E=db.log.filter(e=>!q||[e.user,e.role,e.type,e.detail].join(' ').toLowerCase().includes(q)).slice(-300).reverse();
+  return `<div class="card"><label>Filter</label><input data-flt="gq" value="${esc(FLT.gq||'')}" placeholder="event type, user, role…"><p class="muted">Showing ${E.length} of ${db.log.length} events (newest first)</p>
+  ${tbl(['Time','Who','Role','Event','Detail'],E.map(e=>`<tr><td>${fdt(e.time)}</td><td>${esc(e.user?(e.user==='ADMIN'?'ADMIN':userName(e.user)):'—')}</td><td>${esc(e.role)}</td><td>${esc(e.type)}</td><td>${esc(e.detail)}</td></tr>`))}
+  ${ab('csv:log','Download full log (CSV)')}</div>`}
+
+function aSettings(){const s=db.settings;
+  return `<div class="card"><h3>Site controls</h3><form id="fAdmSettings">
+   <label>Announcement banner (shown at the top of every public page; leave empty to hide)</label><textarea name="announcement" rows="2">${esc(s.announcement)}</textarea>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" name="regOpen" style="width:auto" ${s.regOpen?'checked':''}> Allow new registrations</label>
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="orderOpen" style="width:auto" ${s.orderOpen?'checked':''}> Allow buyers to place new orders</label>
+   <h3 style="margin-top:18px">Contact and research details (shown on the home page and footer)</h3>
+   <div class="row"><div><label>Researcher</label><input name="researcher" value="${esc(SITE.researcher)}"></div><div><label>Supervisor</label><input name="supervisor" value="${esc(SITE.supervisor)}"></div></div>
+   <div class="row"><div><label>Email</label><input name="email" value="${esc(SITE.email)}"></div><div><label>Phone</label><input name="phone" value="${esc(SITE.phone)}"></div></div>
+   <div class="row"><div><label>Programme</label><input name="program" value="${esc(SITE.program)}"></div><div><label>Institute</label><input name="institute" value="${esc(SITE.institute)}"></div></div>
+   <button class="btn">Save settings</button></form></div>
+  <div class="card"><h3>Change admin password</h3><form id="fAdmPw"><div class="row3"><div><label>Current</label><input name="old" type="password" required></div><div><label>New (6+)</label><input name="pw" type="password" required></div><div><label>Repeat new</label><input name="pw2" type="password" required></div></div><button class="btn">Change password</button></form></div>`}
+
+function aData(){
+  return `<div class="card"><h3>Export</h3><p class="muted">CSV files are on each tab. Full JSON backups are below.</p>
+   ${ab('data:backup','Full backup (JSON, includes hashed PINs)')}${ab('data:research','Research export (JSON, no PINs)')}</div>
+  <div class="card"><h3>Restore from backup</h3><p class="muted">Replaces ALL data in this browser with the contents of a backup file you exported earlier.</p><input type="file" id="importFile" accept="application/json"></div>
+  <div class="card"><h3>Demo and reset</h3><p class="muted">Demo data adds sample users (PIN 1234) and listings. Reset deletes everything in this browser (the admin password is kept).</p>
+   ${ab('data:seed','Load demo data')}${ab('data:reset','Delete ALL data','red')}</div>`}
+
+function vAdmin(){
+  const r=adminRec();
+  if(!isAdmin()) return `<div class="wrap page" data-keep><div class="card authbox"><h3 style="margin-top:0">Admin ${r?'login':'setup'}</h3>
+   ${r?`<form id="fAdminLogin"><label>Admin password</label><input name="pw" type="password" required><button class="btn">Log in</button></form>`
+      :`<p class="muted">First time on this browser: create an admin password.</p><form id="fAdminSetup"><label>New password (6+ characters)</label><input name="pw" type="password" required><label>Repeat password</label><input name="pw2" type="password" required><button class="btn">Create admin password</button></form>`}
+   <p class="muted" style="margin-top:14px">⚠ This site has no server. The admin panel manages the data stored in <b>this browser only</b>, and the password is a convenience lock, not strong security. To control data from many devices with real access control, the data must move to a shared database.</p></div></div>`;
+  const body={overview:aOverview,users:aUsers,listings:aListings,orders:aOrders,trucks:aTrucks,prices:aPrices,log:aLog,settings:aSettings,data:aData}[atab]||aOverview;
+  return `<div class="wrap page" data-keep><h2>Admin panel <span class="muted" style="font-weight:400">· manages data stored in this browser</span></h2>${body()}</div>`}
+
+function csvOf(name){
+  const T={users:[['id','name','phone','role','district','upazila','joined','status'],...db.users.map(u=>[u.id,u.name,u.phone,u.role,u.district,u.upazila||'',u.created,u.suspended?'suspended':'active'])],
+   listings:[['id','farmer','crop','qty','qty0','price','district','upazila','village','harvest','status','created'],...db.listings.map(l=>[l.id,userName(l.farmerId),l.crop,l.qty,l.qty0,l.price,l.district,l.upazila||'',l.location||'',l.harvest,l.status,l.created])],
+   orders:[['id','crop','qty','price','total','ref_price','farmer','buyer','truck_mode','destination','pickup_date','status','created'],...db.orders.map(o=>[o.id,o.crop,o.qty,o.price,o.total,o.refPrice||'',userName(o.farmerId),userName(o.buyerId),o.truckMode,o.dest,o.pickupDate,o.status,o.created])],
+   trucks:[['id','order','crop','qty','from','to','pickup','transporter','status'],...db.trucks.map(j=>[j.id,j.orderId,j.crop,j.qty,j.from,j.to,j.date,j.transporterId?userName(j.transporterId):'',j.status])],
+   log:[['time','user','role','type','detail'],...db.log.map(e=>[e.time,e.user==='ADMIN'?'ADMIN':(e.user?userName(e.user):''),e.role,e.type,e.detail])]}[name]||[];
+  const cell=c=>{let s=String(c??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  return T.map(r=>r.map(cell).join(',')).join('\n')}
+
+const BUSY=['pending','accepted','truck','transit'];
+async function adminAct(code){
+  const [k,a,...r]=code.split(':'), id=r.join(':');
+  if(k==='logout'){SS.removeItem('kh_admin');alog('admin_logout');view='home';return}
+  if(k==='tab'){atab=a;window._keep=false;return}
+  if(!isAdmin())return;
+  if(k==='csv'){download('krishokerhaat_'+a+'.csv',csvOf(a),'text/csv');return}
+  if(k==='user'){const u=db.users.find(x=>x.id===id);if(!u)return;
+    if(a==='toggle'){u.suspended=!u.suspended;alog(u.suspended?'user_suspended':'user_activated',id);save()}
+    else if(a==='pin'){const p=prompt('New PIN for '+u.name+' (4+ digits):');if(p===null)return;if(p.length<4)return notice('err','PIN must be at least 4 digits.');u.pin=await hashPin(p,u.phone);alog('user_pin_reset',id);save();notice('ok','PIN reset for '+u.name+'.')}
+    else if(a==='del'){
+      const busy=db.orders.some(o=>(o.farmerId===id||o.buyerId===id)&&BUSY.includes(o.status))||db.trucks.some(j=>j.transporterId===id&&['assigned','transit'].includes(j.status));
+      if(busy)return notice('err','Cannot delete: this user has active orders or truck jobs. Resolve them first.');
+      if(!confirm('Delete user '+u.name+' and their listings? This cannot be undone.'))return;
+      db.listings=db.listings.filter(l=>l.farmerId!==id);db.users=db.users.filter(x=>x.id!==id);alog('user_deleted',id);save()}
+    return}
+  if(k==='lst'){const l=db.listings.find(x=>x.id===id);if(!l)return;
+    if(a==='edit'){const p=prompt('Price (BDT/kg) for '+l.crop+':',l.price);if(p===null)return;const q=prompt('Quantity available (kg):',l.qty);if(q===null)return;
+      if(!(+p>0)||!(+q>=0)||q==='')return notice('err','Enter valid numbers.');
+      l.price=+p;l.qty=+q;l.qty0=Math.max(l.qty0,l.qty);if(l.qty===0)l.status='sold';else if(l.status==='sold')l.status='open';alog('listing_edited',id);save()}
+    else if(a==='toggle'){l.status=l.status==='open'?'closed':'open';alog('listing_'+l.status,id);save()}
+    else if(a==='del'){if(db.orders.some(o=>o.listingId===id&&BUSY.includes(o.status)))return notice('err','Cannot delete: active orders exist for this listing.');
+      if(!confirm('Delete this listing?'))return;db.listings=db.listings.filter(x=>x.id!==id);alog('listing_deleted',id);save()}
+    return}
+  if(k==='ord'){const o=db.orders.find(x=>x.id===id);if(!o)return;const l=db.listings.find(x=>x.id===o.listingId),j=db.trucks.find(x=>x.orderId===id);
+    if(a==='accept'&&o.status==='pending'){if(!l||o.qty>l.qty)return notice('err','Not enough quantity left.');
+      l.qty-=o.qty;if(l.qty<=0)l.status='sold';o.status='accepted';
+      if(o.truckMode==='platform'){db.trucks.push({id:nid('T'),orderId:o.id,from:placeStr(l),to:o.dest,date:o.pickupDate,qty:o.qty,crop:o.crop,status:'open',transporterId:null});o.status='truck'}
+      alog('admin_order_accepted',id)}
+    else if(a==='reject'&&o.status==='pending'){o.status='rejected';alog('admin_order_rejected',id)}
+    else if(a==='cancel'&&['accepted','truck','transit'].includes(o.status)){if(!confirm('Cancel this order and return the quantity to the listing?'))return;if(l){l.qty+=o.qty;if(l.status==='sold')l.status='open'}if(j&&j.status!=='delivered')j.status='cancelled';o.status='cancelled';alog('admin_order_cancelled',id)}
+    else if(a==='deliver'&&['accepted','truck','transit'].includes(o.status)){o.status='delivered';if(j)j.status='delivered';alog('admin_order_delivered',id)}
+    else return notice('err','That action is not possible for this order status.');
+    save();return}
+  if(k==='trk'){const j=db.trucks.find(x=>x.id===id);if(!j)return;const o=db.orders.find(x=>x.id===j.orderId);
+    if(a==='unassign'&&['assigned','transit'].includes(j.status)){j.status='open';j.transporterId=null;if(o)o.status='truck';alog('truck_unassigned',id)}
+    else if(a==='cancel'&&['open','assigned','transit'].includes(j.status)){j.status='cancelled';if(o&&o.status!=='delivered')o.status='accepted';alog('truck_cancelled',id)}
+    else if(a==='del'){if(!confirm('Delete this truck job record?'))return;db.trucks=db.trucks.filter(x=>x.id!==id);alog('truck_deleted',id)}
+    else return notice('err','That action is not possible for this job status.');
+    save();return}
+  if(k==='crop'&&a==='del'){if(db.listings.some(l=>l.crop===id))return notice('err','Cannot remove: listings use this crop.');
+    delete CROPS[id];db.settings.crops=Object.assign({},CROPS);alog('ref_crop_removed',id);save();return}
+  if(k==='data'){
+    if(a==='backup')download('krishokerhaat_backup_'+today()+'.json',JSON.stringify(db,null,2),'application/json');
+    else if(a==='research')download('krishokerhaat_research_'+today()+'.json',JSON.stringify({...db,users:db.users.map(({pin,...u})=>u)},null,2),'application/json');
+    else if(a==='seed'){await seedDemo()}
+    else if(a==='reset'){if(!confirm('Delete ALL data in this browser? This cannot be undone. (Download a backup first.)'))return;db=fresh();ensureSettings();save();alog('data_reset');me=null;SS.removeItem('kh_me');notice('ok','All data deleted.')}
+    return}
+}
+async function adminSubmit(f){
+  if(f.id==='fAdminSetup')return adminSetup(f);
+  if(f.id==='fAdminLogin')return adminLogin(f);
+  if(!isAdmin())return;
+  if(f.id==='fAdmPrices'){const n={};let bad=false;f.querySelectorAll('[data-crop]').forEach(i=>{const v=+i.value;if(!(v>0))bad=true;n[i.dataset.crop]=v});
+    if(bad)return notice('err','Every reference price must be a positive number.');CROPS=n;db.settings.crops=Object.assign({},n);alog('ref_prices_saved');save();return notice('ok','Reference prices saved.')}
+  if(f.id==='fAdmAddCrop'){const c=f.crop.value,p=+f.price.value;if(!c||!(p>0))return notice('err','Choose a crop and enter a positive price.');
+    CROPS[c]=p;db.settings.crops=Object.assign({},CROPS);alog('ref_crop_added',c);save();return notice('ok',c+' added.')}
+  if(f.id==='fAdmSettings'){db.settings.announcement=f.announcement.value.trim();db.settings.regOpen=f.regOpen.checked;db.settings.orderOpen=f.orderOpen.checked;
+    ['researcher','supervisor','email','phone','program','institute'].forEach(x=>{if(f[x].value.trim())db.settings.site[x]=f[x].value.trim()});
+    Object.assign(SITE,db.settings.site);alog('settings_saved');save();return notice('ok','Settings saved. The public pages show them immediately.')}
+  if(f.id==='fAdmPw'){const r=adminRec();if(await hashPin(f.old.value,'admin:'+r.salt)!==r.hash)return notice('err','Current password is wrong.');
+    if(f.pw.value.length<6||f.pw.value!==f.pw2.value)return notice('err','New password: 6+ characters, typed twice the same.');
+    const salt=Math.random().toString(36).slice(2);LS.setItem(AKEY,JSON.stringify({salt,hash:await hashPin(f.pw.value,'admin:'+salt)}));alog('admin_pw_changed');return notice('ok','Admin password changed.')}
+}
+function importBackup(file){
+  const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);
+    if(!d||!Array.isArray(d.users)||!Array.isArray(d.listings)||!Array.isArray(d.orders)||!Array.isArray(d.trucks))throw new Error('format');
+    if(!confirm('Replace ALL current data with this backup ('+d.users.length+' users, '+d.listings.length+' listings, '+d.orders.length+' orders)?'))return;
+    db={users:d.users,listings:d.listings,orders:d.orders,trucks:d.trucks,log:Array.isArray(d.log)?d.log:[],seq:d.seq||1000,settings:d.settings||{}};ensureSettings();save();alog('data_restored');notice('ok','Backup restored.')}
+    catch(e){notice('err','That file is not a valid KrishokerHaat backup.')}window._keep=true;render()};rd.readAsText(file)}
+
 /* ---------- render ---------- */
 function render(){
   document.getElementById('langBtn').textContent=lang==='bn'?'English':'বাংলা';
   const nav=[['home','Home'],['how','How it works'],['market','Marketplace'],['prices','Prices'],['research','Research'],['contact','Contact']];
   document.getElementById('menu').innerHTML=nav.map(([k,l])=>`<button data-go="${k}" class="${view===k?'on':''}">${t(l)}</button>`).join('')+
     (me?`<button data-go="dash" class="cta">${t('Dashboard')}</button><button data-go="out">${t('Logout')}</button>`:`<button data-go="auth" class="cta">${t('Login / Register')}</button>`);
+  if(isAdmin())document.getElementById('menu').innerHTML+=`<button data-go="admin" class="${view==='admin'?'on':''}" data-keep>Admin</button>`;
   const sub=document.getElementById('subnav');
-  if(me&&view==='dash'){sub.style.display='';document.getElementById('subbar').innerHTML=DTABS[me.role].map(([k,l])=>`<button data-dt="${k}" class="${dtab===k?'on':''}">${t(l)}</button>`).join('')}
+  if(view==='admin'&&isAdmin()){sub.style.display='';document.getElementById('subbar').innerHTML=ATABS.map(([k,l])=>`<button data-adm="tab:${k}" class="${atab===k?'on':''}">${l}</button>`).join('')+`<button data-adm="logout:x">Admin logout</button>`}
+  else if(me&&view==='dash'){sub.style.display='';document.getElementById('subbar').innerHTML=DTABS[me.role].map(([k,l])=>`<button data-dt="${k}" class="${dtab===k?'on':''}">${t(l)}</button>`).join('')}
   else sub.style.display='none';
   let h=''; if(flash){h+=`<div class="wrap"><div class="msg ${flash.kind}">${esc(flash.text)}</div></div>`;flash=null}
-  h+=({home:vHome,market:vMarket,prices:vPrices,auth:vAuth,dash:vDash}[view]||vHome)();
+  if(db.settings.announcement&&view!=='admin')h+=`<div class="wrap"><div class="banner">📢 ${esc(db.settings.announcement)}</div></div>`;
+  h+=({home:vHome,market:vMarket,prices:vPrices,auth:vAuth,dash:vDash,admin:vAdmin}[view]||vHome)();
   document.getElementById('app').innerHTML=h;
   document.getElementById('foot').innerHTML=`<div class="wrap"><div class="fg">
    <div><h4 data-keep>🌾 KrishokerHaat · কৃষকের হাট</h4><p>A cooperative digital marketplace linking smallholder farmers, transport providers and wholesale buyers in Bangladesh.</p></div>
    <div><h4>Explore</h4><ul class="clean"><li><a href="#" data-go="market">Marketplace</a></li><li><a href="#" data-go="prices">Prices</a></li><li><a href="#" data-go="how">How it works</a></li></ul></div>
-   <div><h4>Research</h4><ul class="clean"><li>${esc(SITE.researcher)}</li><li>${esc(SITE.program)}</li><li>${esc(SITE.institute)}</li></ul></div></div>
+   <div><h4>Research</h4><ul class="clean"><li>${esc(SITE.researcher)}</li><li>${esc(SITE.program)}</li><li>${esc(SITE.institute)}</li><li><a href="#" data-go="admin" data-keep>Admin</a></li></ul></div></div>
    <div class="fine">© ${SITE.year} KrishokerHaat. ${lang==='bn'?'একাডেমিক গবেষণা প্রোটোটাইপ। নমুনা দাম ও ডেমো অ্যাকাউন্ট প্রকৃত নয়। তথ্য শুধু আপনার ব্রাউজারে সংরক্ষিত থাকে।':'Academic research prototype. Sample prices and demo accounts are not real. Data is stored in your browser only.'}</div></div>`;
   if(lang==='bn')['menu','app','foot'].forEach(id=>translateDOM(document.getElementById(id)));
   if(pendingScroll){const e=document.getElementById(pendingScroll);pendingScroll=null;if(e)e.scrollIntoView({behavior:'smooth'});}
@@ -550,23 +842,24 @@ function go(k,tab,role){
   if(k==='dash'&&!me){view='auth';return render()}
   if(k==='dash'&&!dtab)dtab=firstTab(me.role);
   if(k==='auth'&&tab)authTab=tab; if(k==='auth'&&role)authRole=role; if(k==='auth'&&me){view='dash';return render()}
-  view=k; render();
+  view=k; render(); refresh().then(()=>{if(view===k&&!document.querySelector('#app input:focus,#app textarea:focus')){window._keep=true;render()}});
 }
 document.addEventListener('click',async e=>{
   const a=e.target.closest('a[data-go]'); if(a){e.preventDefault();return go(a.dataset.go,a.dataset.tab,a.dataset.role)}
   if(e.target.closest('#goHome')){return go('home')}
   const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.adm){await adminAct(b.dataset.adm);window._keep=!b.dataset.adm.startsWith('tab:');return render()}
   if(b.id==='langBtn'){lang=lang==='bn'?'en':'bn';LS.setItem('kh_lang',lang);window._keep=true;return render()}
   if(b.dataset.go)return go(b.dataset.go,b.dataset.tab,b.dataset.role);
   if(b.dataset.h){hTab=b.dataset.h;window._keep=true;return render()}
   if(b.dataset.auth){authTab=b.dataset.auth;return render()}
   if(b.dataset.dt){dtab=b.dataset.dt;return render()}
   if(b.id==='seed'){await seedDemo();return render()}
-  if(b.dataset.del){delListing(b.dataset.del);window._keep=true;return render()}
-  if(b.dataset.acc){farmerDecide(b.dataset.acc,true);window._keep=true;return render()}
-  if(b.dataset.rej){farmerDecide(b.dataset.rej,false);window._keep=true;return render()}
-  if(b.dataset.recv){buyerReceived(b.dataset.recv);window._keep=true;return render()}
-  if(b.dataset.job){jobStep(b.dataset.job);window._keep=true;return render()}
+  if(b.dataset.del){await delListing(b.dataset.del);window._keep=true;return render()}
+  if(b.dataset.acc){await farmerDecide(b.dataset.acc,true);window._keep=true;return render()}
+  if(b.dataset.rej){await farmerDecide(b.dataset.rej,false);window._keep=true;return render()}
+  if(b.dataset.recv){await buyerReceived(b.dataset.recv);window._keep=true;return render()}
+  if(b.dataset.job){await jobStep(b.dataset.job);window._keep=true;return render()}
   if(b.id==='csv'){const rows=[['time','user','role','type','detail'],...db.log.map(r=>[r.time,r.user,r.role,r.type,r.detail])];
     download('krishokerhaat_event_log.csv',rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
   if(b.id==='json'){download('krishokerhaat_data.json',JSON.stringify({...db,users:db.users.map(({pin,...u})=>u)},null,2),'application/json')}
@@ -575,12 +868,182 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',async e=>{
   e.preventDefault(); const f=e.target; window._keep=true;
   if(f.id==='fLogin')await doLogin(f); else if(f.id==='fReg')await doRegister(f);
-  else if(f.id==='fList'){addListing(f)} else if(f.dataset.order){placeOrder(f,f.dataset.order)}
+  else if(/^fAdm/.test(f.id))await adminSubmit(f);
+  else if(f.id==='fList'){await addListing(f)} else if(f.dataset.order){await placeOrder(f,f.dataset.order)}
   render();
 });
-document.addEventListener('input',e=>{ if(e.target.id==='q'){window._q=e.target.value;window._keep=true;const p=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)} });
-document.addEventListener('change',e=>{ if(e.target.id==='d'){window._d=e.target.value;window._keep=true;render()} });
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='importFile'){if(isAdmin()&&el.files[0])importBackup(el.files[0]);return}
+  if(el.dataset&&el.dataset.flt){FLT[el.dataset.flt]=el.value;window._keep=true;return render()}
+  if(el.id==='cf'){window._c=el.value;window._keep=true;return render()}
+  if(el.id==='d'){window._d=el.value;window._u='';window._keep=true;return render()}
+  if(el.id==='u'){window._u=el.value;window._keep=true;return render()}
+  if(el.dataset&&el.dataset.dist){ /* district chosen in a form: refill its upazila list without losing typed input */
+    const u=document.querySelector('[data-upz="'+el.dataset.dist+'"]'); if(u)u.innerHTML=upzOptions(el.value,'',false)}
+});
+
+/* ================= SHARED DATABASE (Supabase) =================
+   The publishable key is meant to be public; access is limited by Row Level Security in the database.
+   NEVER put a secret / service_role key here. These definitions replace the browser-only versions above. */
+const SB_URL='https://tzfxborpxihhcnhhqjvo.supabase.co', SB_KEY='sb_publishable_W5DvPeCCnJqzcq0GnfkVzA_GXK2yCfE';
+let sess=null; try{sess=JSON.parse(LS.getItem('kh_sb'))}catch(e){}
+const setSess=s=>{sess=s&&s.access_token?{access_token:s.access_token,refresh_token:s.refresh_token,uid:s.user.id,exp:Date.now()+(s.expires_in||3600)*1000}:null;
+  if(sess)LS.setItem('kh_sb',JSON.stringify(sess));else LS.removeItem('kh_sb')};
+async function http(path,method,body,headers){
+  const h=Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},headers||{});
+  if(sess&&!path.startsWith('/auth/'))h.Authorization='Bearer '+sess.access_token;
+  let r;try{r=await fetch(SB_URL+path,{method:method||'GET',headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Cannot reach the database. Check your internet connection.')}
+  const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description))||('Database error '+r.status));
+  return j}
+async function freshToken(){if(sess&&Date.now()>sess.exp-60000){const s=sess;sess=null;
+  try{setSess(await http('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token}))}catch(e){setSess(null);me=null}}}
+const api=async(...a)=>{await freshToken();return http(...a)};
+const sel=(t,q)=>api('/rest/v1/'+t+'?select=*'+(q||''));
+const rpc=(fn,args)=>api('/rest/v1/rpc/'+fn,'POST',args||{});
+const ins=(t,row)=>api('/rest/v1/'+t,'POST',row,{Prefer:'return=minimal'});
+async function change(method,t,filter,body){const r=await api('/rest/v1/'+t+'?'+filter,method,body,{Prefer:'return=representation'});
+  if(!r||!r.length)throw new Error('Not allowed, or the record no longer exists.');return r}
+const S=v=>v==null?v:String(v), eq=(c,v)=>c+'=eq.'+encodeURIComponent(v);
+
+save=function(){};                         /* the server is the source of truth */
+async function pull(){
+  await freshToken();
+  const anon=[sel('listings','&order=id'),sel('ref_prices'),sel('site_settings'),rpc('directory').catch(()=>[])];
+  const priv=sess?[sel('profiles'),sel('orders','&order=id'),sel('trucks','&order=id'),sel('event_log','&order=id.desc&limit=1000')]:[];
+  const [L,P,St,D,Pr=[],O=[],T=[],E=[]]=await Promise.all([...anon,...priv]);
+  const people={};D.forEach(d=>people[d.id]={id:d.id,name:d.name,role:d.role,phone:'',district:''});
+  Pr.forEach(p=>people[p.id]={id:p.id,name:p.name,phone:p.phone,role:p.role,district:p.district||'',upazila:p.upazila||'',suspended:p.suspended,admin:p.is_admin,created:p.created_at});
+  const s=St[0]||{};
+  db={users:Object.values(people),seq:1,
+    listings:L.map(l=>({id:S(l.id),farmerId:l.farmer_id,crop:l.crop,qty:+l.qty,qty0:+l.qty0,price:+l.price,harvest:l.harvest||'',district:l.district,upazila:l.upazila,location:l.village||'',notes:l.notes||'',status:l.status,created:l.created_at})),
+    orders:O.map(o=>({id:S(o.id),listingId:S(o.listing_id),farmerId:o.farmer_id,buyerId:o.buyer_id,crop:o.crop,qty:+o.qty,price:+o.price,total:+o.total,refPrice:o.ref_price?+o.ref_price:null,truckMode:o.truck_mode,dest:o.dest,pickupDate:o.pickup_date,status:o.status,created:o.created_at})),
+    trucks:T.map(j=>({id:S(j.id),orderId:S(j.order_id),from:j.from_place,to:j.to_place,date:j.pickup_date,crop:j.crop,qty:+j.qty,transporterId:j.transporter_id,status:j.status})),
+    log:E.reverse().map(e=>({time:e.created_at,user:e.role==='admin'?'ADMIN':e.user_id,role:e.role,type:e.type,detail:e.detail})),
+    settings:{announcement:s.announcement||'',regOpen:s.reg_open!==false,orderOpen:s.order_open!==false,site:s.site||{},crops:Object.fromEntries(P.map(p=>[p.crop,+p.price]))}};
+  CROPS=Object.assign({},CROPS0);ensureSettings();
+  me=sess?db.users.find(u=>u.id===sess.uid&&u.phone)||null:null;
+  if(me&&me.suspended){setSess(null);me=null;notice('err','This account is suspended. Please contact the administrator.')}}
+let queue=Promise.resolve();   /* one reload at a time, so an older reply never overwrites a newer one */
+function refresh(){return queue=queue.then(pull).catch(e=>notice('err',e.message))}
+/* run an action, show any error, then reload shared data */
+async function act(fn){try{await fn()}catch(e){notice('err',e.message)}await refresh()}
+function logTo(type,detail,role){if(sess)ins('event_log',{user_id:sess.uid,role:role||(me?me.role:''),type,detail:detail||''}).catch(()=>{})}
+logEv=(t,d)=>logTo(t,d); alog=(t,d)=>logTo(t,d,'admin');
+
+const mail=p=>p+'@krishokerhaat.app';
+doRegister=async function(f){
+  const name=f.name.value.trim(),phone=f.phone.value.trim(),pin=f.pin.value,role=f.role.value,district=f.district.value,upazila=f.upazila.value;
+  if(!db.settings.regOpen)return notice('err','New registrations are temporarily closed.');
+  if(!name||!/^01\d{9}$/.test(phone))return notice('err','Enter a name and a Bangladeshi mobile number (01XXXXXXXXX).');
+  if(!district||!upazila)return notice('err','Please choose your district and upazila / thana.');
+  if(!/^\d{6,}$/.test(pin))return notice('err','PIN must be at least 6 digits.');
+  await act(async()=>{
+    let s;try{s=await http('/auth/v1/signup','POST',{email:mail(phone),password:pin})}
+    catch(e){if(!/already/i.test(e.message))throw e;
+      try{s=await http('/auth/v1/token?grant_type=password','POST',{email:mail(phone),password:pin})}catch(x){throw new Error('This phone number is already registered.')}}
+    setSess(s);if(!sess)throw new Error('Sign-up needs "Confirm email" to be turned off in Supabase.');
+    if((await sel('profiles','&'+eq('id',sess.uid))).length)notice('ok','This number was already registered, so you are now logged in.');
+    else{await ins('profiles',{id:sess.uid,name,phone,role,district,upazila});logTo('register',role,role);notice('ok','Welcome, '+name+'!')}});
+  if(me){view='dash';dtab=firstTab(me.role)}};
+doLogin=async function(f){
+  const phone=f.phone.value.trim();
+  try{setSess(await http('/auth/v1/token?grant_type=password','POST',{email:mail(phone),password:f.pin.value}))}
+  catch(e){return notice('err',/credentials/i.test(e.message)?'Wrong phone or PIN.':e.message)}
+  await refresh();
+  if(me){logEv('login');view='dash';dtab=firstTab(me.role)}
+  else if(!flash){setSess(null);notice('err','No profile found for this number. Please use Register.')}};
+doLogout=function(){logEv('logout');setSess(null);me=null;view='home';dtab='';refresh().then(()=>{window._keep=true;render()})};
+
+addListing=async function(f){
+  const qty=+f.qty.value,price=+f.price.value;
+  if(!(qty>0)||!(price>0))return notice('err','Quantity and price must be positive numbers.');
+  if(!f.district.value||!f.upazila.value)return notice('err','Please choose the district and upazila / thana where the crop is.');
+  const row={farmer_id:me.id,crop:f.crop.value,qty,qty0:qty,price,harvest:f.harvest.value||today(),district:f.district.value,upazila:f.upazila.value,village:f.location.value.trim(),notes:f.notes.value.trim()};
+  await act(async()=>{await ins('listings',row);logEv('listing_created',row.crop+' '+qty+'kg @'+price);notice('ok','Listing saved.')})};
+delListing=async function(id){await act(async()=>{
+  if(db.orders.some(o=>o.listingId===id))await change('PATCH','listings',eq('id',id),{status:'closed'});  /* keep order history */
+  else await change('DELETE','listings',eq('id',id));
+  logEv('listing_removed',id)})};
+placeOrder=async function(f,lid){
+  const qty=+f.qty.value,mode=f.truck.value,dest=f.dest.value.trim(),date=f.date.value||today();
+  if(mode==='platform'&&!dest)return notice('err','Enter a delivery destination for platform truck.');
+  await act(async()=>{await rpc('place_order',{p_listing:+lid,p_qty:qty,p_mode:mode,p_dest:dest||'Buyer arranges',p_date:date});
+    logEv('order_placed',lid+' '+qty+'kg');notice('ok','Order sent to the farmer for confirmation. Track it in your Dashboard.')})};
+farmerDecide=async function(oid,ok){await act(async()=>{await rpc('decide_order',{p_order:+oid,p_accept:ok});logEv(ok?'order_accepted':'order_rejected',oid)})};
+buyerReceived=async function(oid){await act(async()=>{await rpc('confirm_received',{p_order:+oid});logEv('delivery_confirmed',oid)})};
+jobStep=async function(tid){await act(async()=>{await rpc('advance_job',{p_job:+tid});logEv('truck_job_step',tid)})};
+seedDemo=async function(){notice('err','The shared database has no demo data. Please register accounts.')};
+
+/* ---- admin: a normal account with is_admin = true in the database ---- */
+isAdmin=()=>!!(me&&me.admin);
+const vAdminLocal=vAdmin;
+vAdmin=function(){
+  if(!isAdmin())return `<div class="wrap page" data-keep><div class="card authbox"><h3 style="margin-top:0">Admin</h3><p>Log in with your admin account (the one marked as admin in the database), then open this page again.</p><button class="btn" data-go="auth" data-tab="login">Go to login</button></div></div>`;
+  return vAdminLocal().replace('manages data stored in this browser','shared database: all devices')};
+adminAct=async function(code){
+  const [k,a,...r]=code.split(':'),id=r.join(':');
+  if(k==='logout')return doLogout();
+  if(k==='tab'){atab=a;return refresh()}
+  if(!isAdmin())return;
+  if(k==='csv')return download('krishokerhaat_'+a+'.csv',csvOf(a),'text/csv');
+  if(k==='data'){if(a==='backup'||a==='research'){const d=a==='research'?{...db,users:db.users.map(({phone,...u})=>u)}:db;return download('krishokerhaat_'+a+'_'+today()+'.json',JSON.stringify(d,null,2),'application/json')}
+    return notice('err','Not available with the shared database. Use the Supabase dashboard for this.')}
+  await act(async()=>{
+    if(k==='user'){const u=db.users.find(x=>x.id===id);
+      if(a==='toggle'){if(id===me.id)throw new Error('You cannot suspend yourself.');await change('PATCH','profiles',eq('id',id),{suspended:!u.suspended});alog(u.suspended?'user_activated':'user_suspended',u.name)}
+      else throw new Error('PIN reset and account deletion are done in Supabase > Authentication > Users. Use Suspend to block a user here.')}
+    else if(k==='lst'){const l=db.listings.find(x=>x.id===id);
+      if(a==='edit'){const p=prompt('Price (BDT/kg) for '+l.crop+':',l.price);if(p===null)return;const q=prompt('Quantity available (kg):',l.qty);if(q===null)return;
+        if(!(+p>0)||!(+q>=0)||q==='')throw new Error('Enter valid numbers.');
+        await change('PATCH','listings',eq('id',id),{price:+p,qty:+q,qty0:Math.max(l.qty0,+q),status:+q===0?'sold':l.status==='sold'?'open':l.status})}
+      else if(a==='toggle')await change('PATCH','listings',eq('id',id),{status:l.status==='open'?'closed':'open'});
+      else{if(db.orders.some(o=>o.listingId===id))throw new Error('This listing has orders. Close it instead of deleting.');if(!confirm('Delete this listing?'))return;await change('DELETE','listings',eq('id',id))}
+      alog('listing_'+a,id)}
+    else if(k==='ord'){const o=db.orders.find(x=>x.id===id),l=db.listings.find(x=>x.id===o.listingId),j=db.trucks.find(x=>x.orderId===id);
+      const setO=s=>change('PATCH','orders',eq('id',id),{status:s});
+      if(a==='accept'){if(!l||o.qty>l.qty)throw new Error('Not enough quantity left.');
+        await change('PATCH','listings',eq('id',l.id),{qty:l.qty-o.qty,status:l.qty-o.qty<=0?'sold':l.status});
+        if(o.truckMode==='platform'){await ins('trucks',{order_id:+id,from_place:placeStr(l),to_place:o.dest,pickup_date:o.pickupDate,crop:o.crop,qty:o.qty});await setO('truck')}else await setO('accepted')}
+      else if(a==='reject')await setO('rejected');
+      else if(a==='cancel'){if(!confirm('Cancel this order and return the quantity to the listing?'))return;await setO('cancelled');
+        if(l)await change('PATCH','listings',eq('id',l.id),{qty:l.qty+o.qty,status:l.status==='sold'?'open':l.status});
+        if(j&&j.status!=='delivered')await change('PATCH','trucks',eq('id',j.id),{status:'cancelled'})}
+      else{await setO('delivered');if(j)await change('PATCH','trucks',eq('id',j.id),{status:'delivered'})}
+      alog('order_'+a,id)}
+    else if(k==='trk'){const j=db.trucks.find(x=>x.id===id),o=db.orders.find(x=>x.id===j.orderId);
+      if(a==='del'){if(!confirm('Delete this truck job record?'))return;await change('DELETE','trucks',eq('id',id))}
+      else{await change('PATCH','trucks',eq('id',id),a==='unassign'?{status:'open',transporter_id:null}:{status:'cancelled'});
+        if(o&&o.status!=='delivered')await change('PATCH','orders',eq('id',o.id),{status:a==='unassign'?'truck':'accepted'})}
+      alog('truck_'+a,id)}
+    else if(k==='crop'){if(db.listings.some(l=>l.crop===id))throw new Error('Cannot remove: listings use this crop.');
+      if(!(id in db.settings.crops))throw new Error('Press "Save all prices" once first, then remove.');
+      await change('DELETE','ref_prices',eq('crop',id));alog('ref_crop_removed',id)}
+  })};
+adminSubmit=async function(f){
+  if(!isAdmin())return;
+  const upsert=rows=>api('/rest/v1/ref_prices','POST',rows,{Prefer:'resolution=merge-duplicates,return=minimal'});
+  if(f.id==='fAdmPrices'){const rows=[...f.querySelectorAll('[data-crop]')].map(i=>({crop:i.dataset.crop,price:+i.value}));
+    if(rows.some(x=>!(x.price>0)))return notice('err','Every reference price must be a positive number.');
+    return act(async()=>{await upsert(rows);alog('ref_prices_saved');notice('ok','Reference prices saved.')})}
+  if(f.id==='fAdmAddCrop'){const c=f.crop.value,p=+f.price.value;if(!c||!(p>0))return notice('err','Choose a crop and enter a positive price.');
+    const rows=Object.entries(CROPS).map(([crop,price])=>({crop,price}));rows.push({crop:c,price:p});
+    return act(async()=>{await upsert(rows);alog('ref_crop_added',c);notice('ok',c+' added.')})}
+  if(f.id==='fAdmSettings'){const site=Object.assign({},db.settings.site);['researcher','supervisor','email','phone','program','institute'].forEach(x=>{if(f[x].value.trim())site[x]=f[x].value.trim()});
+    const body={announcement:f.announcement.value.trim(),reg_open:f.regOpen.checked,order_open:f.orderOpen.checked,site};
+    return act(async()=>{await change('PATCH','site_settings','id=eq.1',body);alog('settings_saved');notice('ok','Settings saved for everyone.')})}
+};
+/* remove browser-only wording and controls from the finished page */
+const renderBase=render;
+render=function(){renderBase();
+  document.querySelectorAll('#seed,#reset,#importFile').forEach(e=>(e.closest('.card')&&e.id==='importFile'?e.closest('.card'):e).style.display='none');
+  const s=document.getElementById('seed');if(s&&s.previousElementSibling&&/demo/i.test(s.previousElementSibling.textContent))s.previousElementSibling.style.display='none';
+  const fine=document.querySelector('#foot .fine');if(fine)fine.textContent='© '+SITE.year+' KrishokerHaat. '+(lang==='bn'?'একাডেমিক গবেষণা প্রোটোটাইপ। তথ্য একটি শেয়ার্ড অনলাইন ডাটাবেসে সংরক্ষিত হয়।':'Academic research prototype. Data is saved in a shared online database.');
+  document.querySelectorAll('input[name=pin]').forEach(i=>{const l=i.previousElementSibling;if(l)l.textContent=lang==='bn'?'পিন (কমপক্ষে ৬ সংখ্যা)':'PIN (6+ digits)'})};
+db=fresh();ensureSettings();me=null;
 render();
+refresh().then(()=>{window._keep=true;render()});
 </script>
 </body>
 </html>
