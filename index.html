@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KrishokerHaat (কৃষকের হাট) — Sell Directly. Earn Fairly.</title>
+<title>KrishokerHaat | কৃষকের হাট</title>
 <meta name="description" content="KrishokerHaat: a cooperative digital marketplace connecting smallholder farmers, transport providers and wholesale buyers in Bangladesh (MSc thesis prototype).">
 <style>
 :root{--g:#1f7a4d;--gd:#0f4a30;--gl:#e7f4ec;--sun:#f2a93b;--o:#e08a1e;--r:#c0392b;--t:#1b2a22;--m:#5b6b63;--b:#d8e3dc;--bg:#f7faf8;--cream:#fbf6e9}
@@ -113,7 +113,7 @@ ul.clean{list-style:none;padding:0;margin:0}ul.clean li{padding:3px 0}
 <body>
 <header>
   <div class="bar">
-    <a class="logo" id="goHome"><i>🌾</i><div><b>KrishokerHaat</b><span>কৃষকের হাট</span></div></a>
+    <a class="logo" id="goHome"><i>🌾</i><div><b id="brand">KrishokerHaat</b><span>কৃষকের হাট</span></div></a>
     <nav class="menu" id="menu"></nav>
     <button class="lang" id="langBtn">বাংলা</button>
   </div>
@@ -160,6 +160,65 @@ const BN={
  'Pickup date':'সংগ্রহের তারিখ','Accept job':'কাজ নিন','Picked up':'তোলা হয়েছে','Delivered':'পৌঁছেছে','Pending':'অপেক্ষমাণ','Accepted':'গৃহীত',
  'Truck requested':'ট্রাক অনুরোধ','In transit':'পথে','Features':'সুবিধাসমূহ','Supply chain':'সরবরাহ শৃঙ্খল','Latest crops':'নতুন ফসল'
 };
+/* Extra Bangla text for the home page (exact English text -> Bangla). Edit freely. */
+const BN2={
+ 'The proposed chain':'প্রস্তাবিত সরবরাহ শৃঙ্খল','Farmers list crops':'কৃষকেরা ফসল তালিকাভুক্ত করেন','Village collection centers':'গ্রামীণ সংগ্রহ কেন্দ্র',
+ 'Digital marketplace':'ডিজিটাল বাজার','Transport matching':'পরিবহন মেলানো','City wholesalers and institutional buyers':'শহরের পাইকার ও প্রাতিষ্ঠানিক ক্রেতা',
+ "Live numbers from this prototype's own data (not real market statistics).":'এই প্রোটোটাইপের নিজস্ব তথ্য থেকে সংখ্যাগুলো দেখানো হচ্ছে (প্রকৃত বাজারের পরিসংখ্যান নয়)।',
+ 'The problem':'সমস্যা','Farmers grow it. Others keep the margin.':'ফসল ফলায় কৃষক, লাভের বড় অংশ নেয় অন্যরা।',
+ 'Smallholder farmers in Bangladesh often struggle to transport and sell crops at fair prices. Poor logistics, limited storage and weak market access push them to sell to local intermediaries, who keep a large share of the final price. This is worst for perishable crops that must sell quickly after harvest.':'বাংলাদেশের ক্ষুদ্র কৃষকেরা প্রায়ই ন্যায্য দামে ফসল পরিবহন ও বিক্রি করতে হিমশিম খান। দুর্বল যোগাযোগ ব্যবস্থা, সীমিত সংরক্ষণ সুবিধা ও বাজারে সীমিত প্রবেশাধিকারের কারণে তাঁরা স্থানীয় মধ্যস্বত্বভোগীদের কাছে বিক্রি করতে বাধ্য হন, যাঁরা চূড়ান্ত দামের বড় অংশ নিয়ে নেন। পচনশীল ফসলের ক্ষেত্রে এটি সবচেয়ে বেশি, কারণ ফসল তোলার পর দ্রুত বিক্রি করতে হয়।',
+ 'What KrishokerHaat changes':'কৃষকের হাট কী বদলায়','Farmers set their own listing price':'কৃষক নিজেই নিজের পণ্যের দাম ঠিক করেন',
+ 'Buyers see supply and prices directly':'ক্রেতা সরাসরি সরবরাহ ও দাম দেখতে পান','Transport is matched, not guessed':'পরিবহন আন্দাজে নয়, মিলিয়ে ঠিক করা হয়','Everyone sees the order status':'সবাই অর্ডারের অবস্থা দেখতে পান',
+ 'Four simple steps':'চারটি সহজ ধাপ',
+ 'Create a free account with your mobile number and district.':'আপনার মোবাইল নম্বর ও জেলা দিয়ে বিনামূল্যে অ্যাকাউন্ট খুলুন।','List your crop':'ফসল তালিকাভুক্ত করুন',
+ 'Add the crop, quantity, harvest date and the price you expect.':'ফসলের নাম, পরিমাণ, তোলার তারিখ ও আপনার প্রত্যাশিত দাম দিন।','Get direct orders':'সরাসরি অর্ডার পান',
+ 'Wholesale buyers send orders. You accept the ones you like.':'পাইকারি ক্রেতারা অর্ডার পাঠান। আপনার পছন্দেরগুলো গ্রহণ করুন।','Truck picks it up':'ট্রাক পণ্য তুলে নেয়',
+ 'A truck is matched to your pickup point. Follow the status until delivery.':'আপনার সংগ্রহস্থলের জন্য ট্রাক মেলানো হয়। পৌঁছানো পর্যন্ত অবস্থা দেখুন।',
+ 'Create a buyer account for your business.':'আপনার ব্যবসার জন্য ক্রেতার অ্যাকাউন্ট খুলুন।','Browse the market':'বাজার ঘুরে দেখুন',
+ 'Filter by crop and district and compare each price with the reference price.':'ফসল ও জেলা অনুযায়ী বাছাই করুন এবং প্রতিটি দাম রেফারেন্স দামের সাথে তুলনা করুন।','Order directly':'সরাসরি অর্ডার করুন',
+ 'Choose quantity, pickup date and destination. No extra layers.':'পরিমাণ, সংগ্রহের তারিখ ও গন্তব্য বেছে নিন। মাঝে বাড়তি স্তর নেই।','Arrange transport':'পরিবহন ঠিক করুন',
+ 'Request a platform truck, or arrange your own, and track delivery.':'প্ল্যাটফর্মের ট্রাক অনুরোধ করুন বা নিজে ঠিক করুন, এবং ডেলিভারি অনুসরণ করুন।',
+ 'Add your truck service and base district.':'আপনার ট্রাক সেবা ও ঘাঁটি জেলা যোগ করুন।','See open requests':'খোলা অনুরোধ দেখুন',
+ 'Pickup, destination, crop and weight, all in one list.':'সংগ্রহস্থল, গন্তব্য, ফসল ও ওজন, সব এক তালিকায়।','Accept a job':'কাজ গ্রহণ করুন',
+ 'Fill your return trips and reduce empty running.':'ফিরতি পথ ভরুন, খালি চলা কমান।','Update status':'অবস্থা হালনাগাদ করুন',
+ 'Mark picked up and delivered so everyone can follow.':'তোলা ও পৌঁছানো চিহ্নিত করুন যাতে সবাই অনুসরণ করতে পারে।',
+ 'Everything the chain needs, in one place':'সরবরাহ শৃঙ্খলের প্রয়োজনীয় সবকিছু এক জায়গায়',
+ 'Each feature is labelled honestly:':'প্রতিটি সুবিধা সততার সাথে চিহ্নিত:','Prototype':'প্রোটোটাইপ','means you can try it on this site today;':'মানে আপনি আজই এই সাইটে চেষ্টা করতে পারেন;',
+ 'Planned':'পরিকল্পিত','means it is designed in the thesis but not built yet.':'মানে থিসিসে নকশা করা হয়েছে কিন্তু এখনো তৈরি হয়নি।',
+ 'Farmer and buyer registration, crop listings with quantity, harvest date and price, direct ordering.':'কৃষক ও ক্রেতার নিবন্ধন, পরিমাণ-তোলার তারিখ-দামসহ ফসলের তালিকা, সরাসরি অর্ডার।',
+ 'Buyers request a truck for an accepted order. Transporters see open jobs and accept them.':'গৃহীত অর্ডারের জন্য ক্রেতা ট্রাক অনুরোধ করেন। পরিবহনকারীরা খোলা কাজ দেখে গ্রহণ করেন।',
+ 'Price transparency':'দামের স্বচ্ছতা','Each listing shows how its price compares with a reference market price.':'প্রতিটি তালিকা দেখায় তার দাম বাজারের রেফারেন্স দামের তুলনায় কেমন।',
+ 'Prototype (sample prices)':'প্রোটোটাইপ (নমুনা দাম)','GPS-based tracking':'জিপিএসভিত্তিক ট্র্যাকিং','Real-time vehicle monitoring, delivery tracking and route visibility.':'রিয়েল-টাইম যানবাহন পর্যবেক্ষণ, ডেলিভারি ট্র্যাকিং ও পথের দৃশ্যমানতা।',
+ 'AI-based services':'এআইভিত্তিক সেবা','Crop price prediction, demand forecasting and weather monitoring.':'ফসলের দামের পূর্বাভাস, চাহিদার পূর্বাভাস ও আবহাওয়া পর্যবেক্ষণ।',
+ 'Storage and logistics support':'সংরক্ষণ ও লজিস্টিক সহায়তা','Village collection centers, cold-storage integration and warehousing support.':'গ্রামীণ সংগ্রহ কেন্দ্র, হিমাগার সংযোগ ও গুদামজাতকরণ সহায়তা।',
+ 'The proposed supply chain':'প্রস্তাবিত সরবরাহ শৃঙ্খল','The platform shortens the path between the field and the city market.':'প্ল্যাটফর্মটি মাঠ থেকে শহরের বাজারের পথ ছোট করে।',
+ 'grow and list':'ফলান ও তালিকা করেন','aggregate small lots':'ছোট পরিমাণ একত্র করে','trucks to orders':'অর্ডারের সাথে ট্রাক','City wholesalers':'শহরের পাইকার','and institutional buyers':'ও প্রাতিষ্ঠানিক ক্রেতা',
+ 'Retailers':'খুচরা বিক্রেতা','Consumers':'ভোক্তা','Highlighted blocks are the parts this thesis designs.':'হাইলাইট করা অংশগুলো এই থিসিসে নকশা করা হয়েছে।',
+ 'Fresh from the fields':'মাঠ থেকে সদ্য','See all crops':'সব ফসল দেখুন','Try the prototype':'প্রোটোটাইপ ব্যবহার করে দেখুন',
+ 'No crops are listed yet. Load sample farmers, buyers and truck owners to see the full flow in one minute.':'এখনো কোনো ফসল তালিকাভুক্ত নেই। এক মিনিটে পুরো প্রক্রিয়া দেখতে নমুনা কৃষক, ক্রেতা ও ট্রাক মালিক লোড করুন।',
+ 'Load demo data':'ডেমো তথ্য লোড করুন','Register your own account':'নিজের অ্যাকাউন্ট খুলুন',
+ 'About the research':'গবেষণা সম্পর্কে','Objectives':'উদ্দেশ্য',
+ 'Investigate transportation and marketing challenges faced by smallholder farmers.':'ক্ষুদ্র কৃষকদের পরিবহন ও বিপণন চ্যালেঞ্জ অনুসন্ধান করা।',
+ 'Analyze the role of intermediaries in the agricultural supply chain.':'কৃষি সরবরাহ শৃঙ্খলে মধ্যস্বত্বভোগীদের ভূমিকা বিশ্লেষণ করা।',
+ 'Design a platform for crop aggregation, transportation matching and direct market linkage.':'ফসল একত্রীকরণ, পরিবহন মেলানো ও সরাসরি বাজার সংযোগের জন্য একটি প্ল্যাটফর্ম নকশা করা।',
+ 'Evaluate the potential impact on farmer income, transport efficiency and market access.':'কৃষকের আয়, পরিবহন দক্ষতা ও বাজারে প্রবেশাধিকারে সম্ভাব্য প্রভাব মূল্যায়ন করা।',
+ 'Examine the factors influencing adoption of the platform.':'প্ল্যাটফর্ম গ্রহণে প্রভাব ফেলে এমন বিষয়গুলো পরীক্ষা করা।',
+ 'Methods':'পদ্ধতি','Expert panels':'বিশেষজ্ঞ প্যানেল','Delphi technique':'ডেলফি পদ্ধতি','Cross-impact analysis':'ক্রস-ইমপ্যাক্ট বিশ্লেষণ','Structural decomposition':'কাঠামোগত বিভাজন',
+ 'Morphological analysis':'মরফোলজিক্যাল বিশ্লেষণ','Technology readiness assessment':'প্রযুক্তি প্রস্তুতি মূল্যায়ন','Risk analysis':'ঝুঁকি বিশ্লেষণ','Stakeholder interviews':'অংশীজন সাক্ষাৎকার',
+ 'Status:':'অবস্থা:','early prototype (laboratory-level readiness). Real prices, GPS, payments and a field pilot are future work.':'প্রাথমিক প্রোটোটাইপ (পরীক্ষাগার-স্তরের প্রস্তুতি)। প্রকৃত দাম, জিপিএস, পেমেন্ট ও মাঠ পর্যায়ের পাইলট ভবিষ্যৎ কাজ।',
+ 'Take part or get in touch':'অংশ নিন বা যোগাযোগ করুন','Farmers, traders, transporters and experts are welcome to share their views for the research.':'কৃষক, ব্যবসায়ী, পরিবহনকারী ও বিশেষজ্ঞদের গবেষণার জন্য মতামত জানাতে স্বাগত।',
+ 'Researcher:':'গবেষক:','Supervisor:':'তত্ত্বাবধায়ক:','Email:':'ইমেইল:','Phone:':'ফোন:','Privacy note':'গোপনীয়তা বিজ্ঞপ্তি',
+ 'This is a research prototype. Information you enter stays in your own browser. Do not enter real bank details or passwords you use elsewhere.':'এটি একটি গবেষণা প্রোটোটাইপ। আপনার দেওয়া তথ্য কেবল আপনার ব্রাউজারেই থাকে। প্রকৃত ব্যাংক তথ্য বা অন্যত্র ব্যবহৃত পাসওয়ার্ড দেবেন না।',
+ 'A cooperative digital marketplace linking smallholder farmers, transport providers and wholesale buyers in Bangladesh.':'বাংলাদেশের ক্ষুদ্র কৃষক, পরিবহন সেবাদাতা ও পাইকারি ক্রেতাদের সংযুক্তকারী সমবায়ভিত্তিক ডিজিটাল বাজার।',
+ 'Explore':'ঘুরে দেখুন','Fresh numbers':'নতুন সংখ্যা','See all':'সব দেখুন'
+};
+function translateDOM(root){
+  if(!root)return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{if(n.parentElement&&n.parentElement.closest('[data-keep]'))return;const m=n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);let core=m[2];if(!core)return;
+    let pre='';if(core.startsWith('✔ ')){pre='✔ ';core=core.slice(2)}
+    const tr=BN2[core]||BN[core];let out=(tr||core).split('KrishokerHaat').join('কৃষকের হাট');
+    if(tr||out!==core)n.nodeValue=m[1]+pre+out+m[3]});
+}
 let lang=LS.getItem('kh_lang')||'en';
 const t=s=>(lang==='bn'&&BN[s])||s;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -285,7 +344,6 @@ function vHome(){
 <section class="hero">
  <div class="wrap">
   <div>
-   <div class="bn">কৃষকের হাট</div>
    <h1>${t('Sell directly. Earn fairly.')}</h1>
    <p>${t('A cooperative digital marketplace that connects farmers, transport providers and city wholesale buyers, with fewer layers in between.')}</p>
    <div class="btns"><button class="btn sun" data-go="auth" data-tab="reg" data-role="farmer">${t('Register as a farmer')}</button><button class="btn sun" data-go="auth" data-tab="reg" data-role="buyer">${t('Register as a wholesale buyer')}</button><button class="btn ghost" data-go="market">${t('Browse crops')}</button></div>
@@ -477,10 +535,11 @@ function render(){
   h+=({home:vHome,market:vMarket,prices:vPrices,auth:vAuth,dash:vDash}[view]||vHome)();
   document.getElementById('app').innerHTML=h;
   document.getElementById('foot').innerHTML=`<div class="wrap"><div class="fg">
-   <div><h4>🌾 KrishokerHaat · কৃষকের হাট</h4><p>A cooperative digital marketplace linking smallholder farmers, transport providers and wholesale buyers in Bangladesh.</p></div>
+   <div><h4 data-keep>🌾 KrishokerHaat · কৃষকের হাট</h4><p>A cooperative digital marketplace linking smallholder farmers, transport providers and wholesale buyers in Bangladesh.</p></div>
    <div><h4>Explore</h4><ul class="clean"><li><a href="#" data-go="market">Marketplace</a></li><li><a href="#" data-go="prices">Prices</a></li><li><a href="#" data-go="how">How it works</a></li></ul></div>
    <div><h4>Research</h4><ul class="clean"><li>${esc(SITE.researcher)}</li><li>${esc(SITE.program)}</li><li>${esc(SITE.institute)}</li></ul></div></div>
-   <div class="fine">© ${SITE.year} KrishokerHaat. Academic research prototype. Sample prices and demo accounts are not real. Data is stored in your browser only.</div></div>`;
+   <div class="fine">© ${SITE.year} KrishokerHaat. ${lang==='bn'?'একাডেমিক গবেষণা প্রোটোটাইপ। নমুনা দাম ও ডেমো অ্যাকাউন্ট প্রকৃত নয়। তথ্য শুধু আপনার ব্রাউজারে সংরক্ষিত থাকে।':'Academic research prototype. Sample prices and demo accounts are not real. Data is stored in your browser only.'}</div></div>`;
+  if(lang==='bn')['menu','app','foot'].forEach(id=>translateDOM(document.getElementById(id)));
   if(pendingScroll){const e=document.getElementById(pendingScroll);pendingScroll=null;if(e)e.scrollIntoView({behavior:'smooth'});}
   else if(!window._keep) window.scrollTo(0,0);
   window._keep=false;
