@@ -496,24 +496,7 @@ function vHome(){
 
 ${latest.length?`<section class="s"><div class="wrap"><div class="eyebrow">${t('Latest crops')}</div><h2>Fresh from the fields</h2>
  <div class="grid">${latest.map(l=>listingCard(l,false)).join('')}</div>
- <button class="btn" data-go="market">See all crops</button></div></section>`:`<section class="s"><div class="wrap"><div class="eyebrow">${t('Latest crops')}</div><h2>Try the prototype</h2>
- <p class="lead">No crops are listed yet. Load sample farmers, buyers and truck owners to see the full flow in one minute.</p>
- <button class="btn" id="seed">Load demo data</button> <button class="btn sec" data-go="auth">Register your own account</button></div></section>`}
-
-<section class="s dark" id="research"><div class="wrap">
- <div class="eyebrow" style="color:#ffe9b8">${t('Research')}</div><h2>About the research</h2>
- <p class="lead"><b>Design and Evaluation of a Cooperative-Based Digital Crop Aggregation and Transportation System for Smallholder Farmers in Bangladesh.</b><br>${esc(SITE.program)} · ${esc(SITE.institute)}</p>
- <div class="two"><div><h3 style="color:#ffe9b8;margin-top:0">Objectives</h3>
-  <ol class="obj" style="color:#1b2a22;background:#fff;border-radius:14px;padding:6px 18px">
-   <li>Investigate transportation and marketing challenges faced by smallholder farmers.</li>
-   <li>Analyze the role of intermediaries in the agricultural supply chain.</li>
-   <li>Design a platform for crop aggregation, transportation matching and direct market linkage.</li>
-   <li>Evaluate the potential impact on farmer income, transport efficiency and market access.</li>
-   <li>Examine the factors influencing adoption of the platform.</li></ol></div>
-  <div><h3 style="color:#ffe9b8;margin-top:0">Methods</h3>
-   <div class="method"><span>Expert panels</span><span>Delphi technique</span><span>Cross-impact analysis</span><span>Structural decomposition</span><span>Morphological analysis</span><span>Technology readiness assessment</span><span>Risk analysis</span><span>Stakeholder interviews</span></div>
-   <p style="margin-top:16px;color:#cfe6d8"><b>Status:</b> early prototype (laboratory-level readiness). Real prices, GPS, payments and a field pilot are future work.</p></div></div>
-</div></section>
+ <button class="btn" data-go="market">See all crops</button></div></section>`:''}
 
 <section class="s" id="contact"><div class="wrap two">
  <div><div class="eyebrow">${t('Contact')}</div><h2>Take part or get in touch</h2>
@@ -814,7 +797,7 @@ function importBackup(file){
 /* ---------- render ---------- */
 function render(){
   document.getElementById('langBtn').textContent=lang==='bn'?'English':'বাংলা';
-  const nav=[['home','Home'],['how','How it works'],['market','Marketplace'],['prices','Prices'],['research','Research'],['contact','Contact']];
+  const nav=[['home','Home'],['how','How it works'],['market','Marketplace'],['prices','Prices'],['contact','Contact']];
   document.getElementById('menu').innerHTML=nav.map(([k,l])=>`<button data-go="${k}" class="${view===k?'on':''}">${t(l)}</button>`).join('')+
     (me?`<button data-go="dash" class="cta">${t('Dashboard')}</button><button data-go="out">${t('Logout')}</button>`:`<button data-go="auth" class="cta">${t('Login / Register')}</button>`);
   if(isAdmin())document.getElementById('menu').innerHTML+=`<button data-go="admin" class="${view==='admin'?'on':''}" data-keep>Admin</button>`;
