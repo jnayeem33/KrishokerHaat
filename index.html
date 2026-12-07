@@ -148,7 +148,7 @@ const BN={
  'Login / Register':'লগইন / নিবন্ধন','Dashboard':'ড্যাশবোর্ড','Logout':'লগআউট',
  'Sell directly. Earn fairly.':'সরাসরি বিক্রি করুন, ন্যায্য দাম পান',
  'A cooperative digital marketplace that connects farmers, transport providers and city wholesale buyers, with fewer layers in between.':'কৃষক, পরিবহন সেবাদাতা ও শহরের পাইকারি ক্রেতাদের সংযুক্ত করা একটি সমবায়ভিত্তিক ডিজিটাল বাজার।',
- 'I am a farmer':'আমি কৃষক','Browse crops':'ফসল দেখুন','Register as a farmer':'কৃষক হিসেবে নিবন্ধন',
+ 'I am a farmer':'আমি কৃষক','Browse crops':'ফসল দেখুন','Register as a wholesale buyer':'পাইকারি ক্রেতা হিসেবে নিবন্ধন','Transport provider?':'পরিবহন সেবাদাতা?','Register your trucks':'আপনার ট্রাক নিবন্ধন করুন','Register as a farmer':'কৃষক হিসেবে নিবন্ধন',
  'Farmers':'কৃষক','Open listings':'চালু তালিকা','Kg available':'মজুদ (কেজি)','Orders placed':'অর্ডার',
  'Phone number':'ফোন নম্বর','PIN (4+ digits)':'পিন (৪+ সংখ্যা)','Full name':'পুরো নাম','I am a':'আমি একজন','Farmer':'কৃষক',
  'Wholesale buyer':'পাইকারি ক্রেতা','Transport provider':'পরিবহন সেবাদাতা','District':'জেলা','Login':'লগইন','Register':'নিবন্ধন',
@@ -166,7 +166,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 function fresh(){return{users:[],listings:[],orders:[],trucks:[],log:[],seq:1}}
 function load(){try{return JSON.parse(LS.getItem(KEY))||fresh()}catch(e){return fresh()}}
-let db=load(), me=null, view='home', authTab='login', flash=null, dtab='', hTab='farmer', pendingScroll=null;
+let db=load(), me=null, view='home', authTab='login', authRole='farmer', flash=null, dtab='', hTab='farmer', pendingScroll=null;
 const sid=SS.getItem('kh_me'); if(sid) me=db.users.find(u=>u.id===sid)||null;
 function save(){LS.setItem(KEY,JSON.stringify(db))}
 function nid(p){return p+(db.seq++)}
@@ -264,7 +264,7 @@ function listingCard(l,withOrder){
    <div class="muted">${t('Available')}: ${l.qty} kg · ${esc(l.location)}, ${esc(l.district)}<br>Harvest ${esc(l.harvest)}${l.notes?'<br>'+esc(l.notes):''}</div>
    ${withOrder?orderForm(l):''}</div>`}
 function orderForm(l){
-  if(!me) return `<button class="btn sm" data-go="auth">Log in as a buyer to order</button>`;
+  if(!me) return `<button class="btn sm" data-go="auth" data-tab="reg" data-role="buyer">Register as a buyer to order</button><button class="btn sm sec" data-go="auth" data-tab="login">Log in</button>`;
   if(me.role!=='buyer') return `<p class="muted">Only buyer accounts can place orders.</p>`;
   return `<form data-order="${l.id}"><div class="row"><div><label>${t('Quantity (kg)')}</label><input name="qty" type="number" min="1" max="${l.qty}" required></div>
    <div><label>${t('Pickup date')}</label><input name="date" type="date" value="${today()}"></div></div>
@@ -288,7 +288,8 @@ function vHome(){
    <div class="bn">কৃষকের হাট</div>
    <h1>${t('Sell directly. Earn fairly.')}</h1>
    <p>${t('A cooperative digital marketplace that connects farmers, transport providers and city wholesale buyers, with fewer layers in between.')}</p>
-   <div class="btns"><button class="btn sun" data-go="auth" data-tab="reg">${t('Register as a farmer')}</button><button class="btn ghost" data-go="market">${t('Browse crops')}</button></div>
+   <div class="btns"><button class="btn sun" data-go="auth" data-tab="reg" data-role="farmer">${t('Register as a farmer')}</button><button class="btn sun" data-go="auth" data-tab="reg" data-role="buyer">${t('Register as a wholesale buyer')}</button><button class="btn ghost" data-go="market">${t('Browse crops')}</button></div>
+   <p style="font-size:14px;margin-top:12px">${t('Transport provider?')} <a href="#" data-go="auth" data-tab="reg" data-role="transporter" style="color:#ffe9b8">${t('Register your trucks')}</a></p>
   </div>
   <div class="chipcard"><h3>The proposed chain</h3>
    <ul class="flow"><li>Farmers list crops</li><li>Village collection centers</li><li>Digital marketplace</li><li>Transport matching</li><li>City wholesalers and institutional buyers</li></ul></div>
@@ -396,7 +397,7 @@ function vAuth(){return `<div class="wrap page"><div class="card authbox">
   <label>${t('PIN (4+ digits)')}</label><input name="pin" type="password" required><button class="btn">${t('Login')}</button></form>`:`
   <form id="fReg"><label>${t('Full name')}</label><input name="name" required>
   <label>${t('Phone number')}</label><input name="phone" inputmode="numeric" placeholder="01XXXXXXXXX" required>
-  <div class="row"><div><label>${t('I am a')}</label><select name="role"><option value="farmer">${t('Farmer')}</option><option value="buyer">${t('Wholesale buyer')}</option><option value="transporter">${t('Transport provider')}</option></select></div>
+  <div class="row"><div><label>${t('I am a')}</label><select name="role"><option value="farmer" ${authRole==='farmer'?'selected':''}>${t('Farmer')}</option><option value="buyer" ${authRole==='buyer'?'selected':''}>${t('Wholesale buyer')}</option><option value="transporter" ${authRole==='transporter'?'selected':''}>${t('Transport provider')}</option></select></div>
   <div><label>${t('District')}</label><select name="district">${DISTRICTS.map(d=>`<option>${d}</option>`).join('')}</select></div></div>
   <label>${t('PIN (4+ digits)')}</label><input name="pin" type="password" required><button class="btn">${t('Register')}</button></form>`}
   <hr style="border:0;border-top:1px solid var(--b);margin:18px 0">
@@ -484,20 +485,20 @@ function render(){
   else if(!window._keep) window.scrollTo(0,0);
   window._keep=false;
 }
-function go(k,tab){
+function go(k,tab,role){
   if(k==='out'){doLogout();return render()}
   if(['how','research','contact'].includes(k)){view='home';pendingScroll=({how:'how',research:'research',contact:'contact'})[k];return render()}
   if(k==='dash'&&!me){view='auth';return render()}
   if(k==='dash'&&!dtab)dtab=firstTab(me.role);
-  if(k==='auth'&&tab)authTab=tab; if(k==='auth'&&me){view='dash';return render()}
+  if(k==='auth'&&tab)authTab=tab; if(k==='auth'&&role)authRole=role; if(k==='auth'&&me){view='dash';return render()}
   view=k; render();
 }
 document.addEventListener('click',async e=>{
-  const a=e.target.closest('a[data-go]'); if(a){e.preventDefault();return go(a.dataset.go)}
+  const a=e.target.closest('a[data-go]'); if(a){e.preventDefault();return go(a.dataset.go,a.dataset.tab,a.dataset.role)}
   if(e.target.closest('#goHome')){return go('home')}
   const b=e.target.closest('button'); if(!b)return;
   if(b.id==='langBtn'){lang=lang==='bn'?'en':'bn';LS.setItem('kh_lang',lang);window._keep=true;return render()}
-  if(b.dataset.go)return go(b.dataset.go,b.dataset.tab);
+  if(b.dataset.go)return go(b.dataset.go,b.dataset.tab,b.dataset.role);
   if(b.dataset.h){hTab=b.dataset.h;window._keep=true;return render()}
   if(b.dataset.auth){authTab=b.dataset.auth;return render()}
   if(b.dataset.dt){dtab=b.dataset.dt;return render()}
