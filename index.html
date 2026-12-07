@@ -3,96 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KrishokerHaat (কৃষকের হাট) — Farmer-to-Buyer Prototype</title>
+<title>KrishokerHaat (কৃষকের হাট) — Sell Directly. Earn Fairly.</title>
+<meta name="description" content="KrishokerHaat: a cooperative digital marketplace connecting smallholder farmers, transport providers and wholesale buyers in Bangladesh (MSc thesis prototype).">
 <style>
-:root{--g:#1f7a4d;--gd:#14573a;--gl:#e7f4ec;--o:#e08a1e;--r:#c0392b;--t:#1d2a24;--m:#5b6b63;--b:#d8e3dc;--bg:#f6f9f7}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--t);background:var(--bg);line-height:1.45}
-header{background:var(--gd);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header h1{font-size:19px;margin:0;flex:1}
-header small{opacity:.8;font-weight:400}
-.lang{background:transparent;color:#fff;border:1px solid #ffffff88;border-radius:6px;padding:4px 10px;cursor:pointer}
-nav{display:flex;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--b);flex-wrap:wrap}
-nav button{border:0;background:transparent;padding:8px 14px;border-radius:8px;cursor:pointer;color:var(--m);font-size:15px}
-nav button.on{background:var(--gl);color:var(--gd);font-weight:600}
-main{max-width:1050px;margin:18px auto;padding:0 14px}
-.banner{background:#fff6e5;border:1px solid #f0d9a8;color:#7a5a12;padding:9px 14px;border-radius:8px;font-size:13.5px;margin-bottom:14px}
-.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px}
-.card h2,.card h3{margin:0 0 10px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-label{display:block;font-size:13px;color:var(--m);margin:8px 0 3px}
-input,select,textarea{width:100%;padding:9px 10px;border:1px solid #bccbc2;border-radius:8px;font:inherit;background:#fff}
-button.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer;margin-top:10px}
-button.btn:hover{background:var(--gd)}
-button.btn.sec{background:#fff;color:var(--gd);border:1px solid var(--g)}
-button.btn.red{background:var(--r)}
-button.btn.sm{padding:5px 11px;font-size:13px;margin:6px 6px 0 0}
-.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-.row3{display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr}
-@media(max-width:620px){.row,.row3{grid-template-columns:1fr}}
+:root{--g:#1f7a4d;--gd:#0f4a30;--gl:#e7f4ec;--sun:#f2a93b;--o:#e08a1e;--r:#c0392b;--t:#1b2a22;--m:#5b6b63;--b:#d8e3dc;--bg:#f7faf8;--cream:#fbf6e9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Nirmala UI",sans-serif;color:var(--t);background:var(--bg);line-height:1.5}
+a{color:var(--g)}
+/* header */
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--b);box-shadow:0 1px 8px #0000000a}
+.bar{max-width:1150px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--gd);cursor:pointer;margin-right:auto}
+.logo b{font-size:20px;letter-spacing:-.2px}.logo span{font-size:13px;color:var(--m);display:block;line-height:1}
+.logo i{font-style:normal;font-size:26px}
+.menu{display:flex;gap:2px;flex-wrap:wrap}
+.menu button,.menu a{border:0;background:transparent;padding:8px 12px;border-radius:8px;cursor:pointer;color:#33443b;font:inherit;font-size:15px;text-decoration:none}
+.menu button:hover{background:var(--gl)}.menu button.on{background:var(--gl);color:var(--gd);font-weight:600}
+.cta{background:var(--g)!important;color:#fff!important;font-weight:600}.cta:hover{background:var(--gd)!important}
+.lang{border:1px solid var(--b);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:14px}
+.sub{background:var(--gl);border-top:1px solid var(--b)}
+.sub .bar{padding:6px 16px}.sub button{border:0;background:transparent;padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;color:var(--m)}
+.sub button.on{background:#fff;color:var(--gd);font-weight:600}
+.who{font-size:13px;color:var(--m);margin-left:auto}
+/* layout */
+main{min-height:60vh}
+.wrap{max-width:1150px;margin:0 auto;padding:0 16px}
+section.s{padding:54px 0}
+.s h2{font-size:30px;margin:0 0 8px;color:var(--gd);letter-spacing:-.3px}
+.s .lead{color:var(--m);max-width:720px;margin:0 0 28px;font-size:17px}
+.eyebrow{color:var(--g);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;margin-bottom:6px}
+.alt{background:#fff;border-top:1px solid var(--b);border-bottom:1px solid var(--b)}
+.dark{background:var(--gd);color:#fff}.dark h2{color:#fff}.dark .lead{color:#cfe6d8}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#0f4a30 0%,#1f7a4d 55%,#6fb06a 100%)}
+.hero .wrap{position:relative;z-index:2;padding-top:70px;padding-bottom:150px;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center}
+.hero h1{font-size:46px;line-height:1.08;margin:0 0 6px;letter-spacing:-.8px}
+.hero .bn{font-size:24px;font-weight:600;color:#ffe9b8;margin-bottom:14px}
+.hero p{font-size:18px;color:#e3f3ea;max-width:560px}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
+.btn:hover{background:var(--gd)}
+.btn.sun{background:var(--sun);color:#3a2a05}.btn.sun:hover{background:#ffbd55}
+.btn.ghost{background:transparent;border:2px solid #ffffffaa;color:#fff}.btn.ghost:hover{background:#ffffff22}
+.btn.sec{background:#fff;color:var(--gd);border:1px solid var(--g)}
+.btn.red{background:var(--r)}.btn.sm{padding:5px 11px;font-size:13px;margin:6px 6px 0 0;font-weight:500;border-radius:8px}
+.hero svg.field{position:absolute;bottom:-2px;left:0;width:100%;height:150px;z-index:1}
+.chipcard{background:#ffffff1c;border:1px solid #ffffff44;border-radius:16px;padding:18px 20px;backdrop-filter:blur(3px)}
+.chipcard h3{margin:0 0 8px;font-size:15px;color:#ffe9b8;text-transform:uppercase;letter-spacing:.06em}
+.flow{list-style:none;margin:0;padding:0}.flow li{padding:6px 0 6px 26px;position:relative;font-size:15px}
+.flow li:before{content:"";position:absolute;left:6px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--sun)}
+.flow li:after{content:"";position:absolute;left:10px;top:23px;width:1px;height:calc(100% - 8px);background:#ffffff66}.flow li:last-child:after{display:none}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:40px}.hero h1{font-size:34px}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:-70px;position:relative;z-index:3}
+.stat{background:#fff;border:1px solid var(--b);border-radius:14px;padding:16px 18px;box-shadow:0 6px 20px #0f4a3014}
+.stat b{display:block;font-size:30px;color:var(--gd)}.stat span{color:var(--m);font-size:13.5px}
+/* cards */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:#fff;border:1px solid var(--b);border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--m);font-size:15px}
+.ico{font-size:30px;margin-bottom:8px;display:block}
+.tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:99px;font-weight:600;margin-top:10px}
+.tag.live{background:#dff3e6;color:#17613b}.tag.plan{background:#fdf0dc;color:#8a5200}
 .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--gl);color:var(--gd);margin-right:4px}
 .pill.o{background:#fdf0dc;color:#8a5200}.pill.r{background:#fbe5e2;color:#8c2217}.pill.b{background:#e3edfb;color:#1d4f91}
+/* tabs / steps */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{padding:9px 18px;border:1px solid var(--b);background:#fff;border-radius:99px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;counter-reset:s}
+.step{background:#fff;border:1px solid var(--b);border-radius:14px;padding:18px 18px 18px 18px;position:relative}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sun);color:#3a2a05;font-weight:800;margin-bottom:8px}
+.step h4{margin:0 0 4px}.step p{margin:0;color:var(--m);font-size:14.5px}
+/* chain diagram */
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.node{flex:1 1 130px;background:#fff;border:2px solid var(--g);border-radius:12px;padding:12px;text-align:center;font-weight:600;color:var(--gd);position:relative}
+.node small{display:block;font-weight:400;color:var(--m);font-size:12.5px;margin-top:3px}
+.node.new{background:var(--gl);border-color:var(--sun)}
+.arrow{align-self:center;color:var(--g);font-size:22px}
+/* listings */
 .big{font-size:22px;font-weight:700;color:var(--gd)}
-.muted{color:var(--m);font-size:13px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--b)}
+.muted{color:var(--m);font-size:13.5px}
+.banner{background:#fff6e5;border:1px solid #f0d9a8;color:#7a5a12;padding:9px 14px;border-radius:8px;font-size:13.5px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--m);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #bccbc2;border-radius:8px;font:inherit;background:#fff}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}.row3{display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr}
+@media(max-width:620px){.row,.row3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--b)}
 th{color:var(--m);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
-.tl{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}
-.tl span{font-size:12px;padding:3px 9px;border-radius:99px;background:#eef2ef;color:#8a978f}
-.tl span.done{background:var(--g);color:#fff}
-.tabs{display:flex;gap:8px;margin-bottom:10px}
-.tabs button{flex:1;padding:9px;border:1px solid var(--b);background:#fff;border-radius:8px;cursor:pointer}
-.tabs button.on{background:var(--gl);border-color:var(--g);font-weight:600}
-.msg{padding:9px 13px;border-radius:8px;margin-bottom:10px;font-size:14px}
-.msg.ok{background:#e4f5ea;color:#17613b}.msg.err{background:#fbe5e2;color:#8c2217}
-.hero{text-align:center;padding:26px 10px 8px}.hero h2{font-size:28px;margin:0 0 6px;color:var(--gd)}
+.tl{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}.tl span{font-size:12px;padding:3px 9px;border-radius:99px;background:#eef2ef;color:#8a978f}.tl span.done{background:var(--g);color:#fff}
+.msg{padding:10px 14px;border-radius:8px;margin:14px 0;font-size:14.5px}.msg.ok{background:#e4f5ea;color:#17613b}.msg.err{background:#fbe5e2;color:#8c2217}
+.authbox{max-width:460px;margin:30px auto}
+.authtabs{display:flex;gap:8px;margin-bottom:10px}.authtabs button{flex:1;padding:9px;border:1px solid var(--b);background:#fff;border-radius:8px;cursor:pointer;font:inherit}
+.authtabs button.on{background:var(--gl);border-color:var(--g);font-weight:600}
+.page{padding:26px 0 50px}.page h2{margin:0 0 14px;color:var(--gd)}
+/* footer */
+footer{background:#0b2f20;color:#cfe6d8;padding:36px 0 18px;font-size:14.5px}
+footer a{color:#ffe9b8}footer h4{color:#fff;margin:0 0 8px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.fine{border-top:1px solid #ffffff22;margin-top:22px;padding-top:12px;font-size:12.5px;color:#9fc1b0}
+ul.clean{list-style:none;padding:0;margin:0}ul.clean li{padding:3px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.obj{counter-reset:o;list-style:none;padding:0;margin:0}.obj li{padding:8px 0 8px 40px;position:relative;border-bottom:1px solid var(--b)}
+.obj li:before{counter-increment:o;content:counter(o);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.method{display:flex;gap:8px;flex-wrap:wrap}.method span{background:#ffffff1c;border:1px solid #ffffff44;border-radius:99px;padding:6px 14px;font-size:14px}
+.sec-note{font-size:13px;color:var(--m);margin-top:10px}
 </style>
 </head>
 <body>
 <header>
-  <h1>🌾 KrishokerHaat <span style="font-weight:500;opacity:.9">· কৃষকের হাট</span> <small id="tag"></small></h1>
-  <span id="who" class="muted" style="color:#d6efe0"></span>
-  <button class="lang" id="langBtn">বাংলা</button>
+  <div class="bar">
+    <a class="logo" id="goHome"><i>🌾</i><div><b>KrishokerHaat</b><span>কৃষকের হাট</span></div></a>
+    <nav class="menu" id="menu"></nav>
+    <button class="lang" id="langBtn">বাংলা</button>
+  </div>
+  <div class="sub" id="subnav" style="display:none"><div class="bar" id="subbar"></div></div>
 </header>
-<nav id="nav"></nav>
 <main id="app"></main>
+<footer id="foot"></footer>
 
 <script>
-/* ===== KrishokerHaat prototype — research demo =====
-   Data is stored in this browser only (localStorage). Not production-secure.
-   Reference prices below are SAMPLE values: replace with DAM/TCB data for your thesis. */
+/* ===== KrishokerHaat — research prototype =====
+   EDIT THE SITE BLOCK BELOW with your own details. Data is stored in the visitor's browser only.
+   Reference prices are SAMPLE values; replace with DAM/TCB data for your thesis. */
+const SITE={
+  researcher:'[Your Name]',
+  program:'MSc in Management of Technology',
+  institute:'Institute of Appropriate Technology (IAT), BUET',
+  supervisor:'[Supervisor Name]',
+  email:'[your.email@example.com]',
+  phone:'[+880 1XXX-XXXXXX]',
+  year:'2026'
+};
 
 const KEY='krishokerhaat_proto_v1';
-/* Storage with in-memory fallback (private mode / blocked storage) */
 const _mem={};
 function mkStore(kind){let ok=false;try{const s=window[kind];s.setItem('_t','1');s.removeItem('_t');ok=true}catch(e){}
   return {getItem:k=>ok?window[kind].getItem(k):(k in _mem?_mem[k]:null),setItem:(k,v)=>{ok?window[kind].setItem(k,v):_mem[k]=String(v)},removeItem:k=>{ok?window[kind].removeItem(k):delete _mem[k]}}}
 const LS=mkStore('localStorage'), SS=mkStore('sessionStorage');
-const CROPS={ // sample reference wholesale price BDT/kg (replace with real data)
-  'Potato':32,'Tomato':45,'Onion':60,'Brinjal':50,'Cabbage':28,'Green chilli':110,'Rice (Miniket)':62,'Cauliflower':35,'Pumpkin':25
-};
+const CROPS={'Potato':32,'Tomato':45,'Onion':60,'Brinjal':50,'Cabbage':28,'Green chilli':110,'Rice (Miniket)':62,'Cauliflower':35,'Pumpkin':25};
 const DISTRICTS=['Bogura','Jashore','Jamalpur','Rangpur','Dinajpur','Rajshahi','Kushtia','Mymensingh','Narsingdi','Munshiganj','Dhaka','Chattogram','Khulna','Sylhet'];
 const BN={
- 'Farmer-to-wholesale buyer marketplace (research prototype)':'কৃষক থেকে পাইকারি ক্রেতা বাজার (গবেষণা প্রোটোটাইপ)',
- 'Login':'লগইন','Register':'নিবন্ধন','Phone number':'ফোন নম্বর','PIN (4+ digits)':'পিন (৪+ সংখ্যা)','Full name':'পুরো নাম',
- 'I am a':'আমি একজন','Farmer':'কৃষক','Wholesale buyer':'পাইকারি ক্রেতা','Transport provider':'পরিবহন সেবাদাতা','District':'জেলা',
- 'Logout':'লগআউট','My listings':'আমার পণ্য','Add a crop listing':'পণ্য তালিকাভুক্ত করুন','Crop':'ফসল','Quantity (kg)':'পরিমাণ (কেজি)',
+ 'Home':'হোম','How it works':'কীভাবে কাজ করে','Marketplace':'বাজার','Prices':'দাম','Research':'গবেষণা','Contact':'যোগাযোগ',
+ 'Login / Register':'লগইন / নিবন্ধন','Dashboard':'ড্যাশবোর্ড','Logout':'লগআউট',
+ 'Sell directly. Earn fairly.':'সরাসরি বিক্রি করুন, ন্যায্য দাম পান',
+ 'A cooperative digital marketplace that connects farmers, transport providers and city wholesale buyers, with fewer layers in between.':'কৃষক, পরিবহন সেবাদাতা ও শহরের পাইকারি ক্রেতাদের সংযুক্ত করা একটি সমবায়ভিত্তিক ডিজিটাল বাজার।',
+ 'I am a farmer':'আমি কৃষক','Browse crops':'ফসল দেখুন','Register as a farmer':'কৃষক হিসেবে নিবন্ধন',
+ 'Farmers':'কৃষক','Open listings':'চালু তালিকা','Kg available':'মজুদ (কেজি)','Orders placed':'অর্ডার',
+ 'Phone number':'ফোন নম্বর','PIN (4+ digits)':'পিন (৪+ সংখ্যা)','Full name':'পুরো নাম','I am a':'আমি একজন','Farmer':'কৃষক',
+ 'Wholesale buyer':'পাইকারি ক্রেতা','Transport provider':'পরিবহন সেবাদাতা','District':'জেলা','Login':'লগইন','Register':'নিবন্ধন',
+ 'My listings':'আমার পণ্য','Add a crop listing':'পণ্য তালিকাভুক্ত করুন','Crop':'ফসল','Quantity (kg)':'পরিমাণ (কেজি)',
  'Your price (BDT/kg)':'আপনার দাম (টাকা/কেজি)','Harvest date':'কাটার তারিখ','Pickup location (village/upazila)':'সংগ্রহের স্থান (গ্রাম/উপজেলা)',
- 'Notes':'মন্তব্য','Save listing':'সংরক্ষণ করুন','Market':'বাজার','Orders':'অর্ডার','Prices':'দাম','Truck jobs':'ট্রাকের কাজ','Research data':'গবেষণা তথ্য',
+ 'Notes':'মন্তব্য','Save listing':'সংরক্ষণ করুন','Orders':'অর্ডার','Truck jobs':'ট্রাকের কাজ','Research data':'গবেষণা তথ্য',
  'Place order':'অর্ডার দিন','Accept':'গ্রহণ','Reject':'প্রত্যাখ্যান','Available':'মজুদ','Search crop':'ফসল খুঁজুন','All districts':'সব জেলা',
  'Request platform truck':'প্ল্যাটফর্ম ট্রাক অনুরোধ','I arrange my own truck':'আমি নিজে ট্রাক ঠিক করব','Delivery destination':'পৌঁছানোর স্থান',
- 'Pickup date':'সংগ্রহের তারিখ','Accept job':'কাজ নিন','Picked up':'তোলা হয়েছে','Delivered':'পৌঁছেছে','Status':'অবস্থা','Demo accounts (PIN 1234)':'ডেমো অ্যাকাউন্ট (পিন ১২৩৪)'
+ 'Pickup date':'সংগ্রহের তারিখ','Accept job':'কাজ নিন','Picked up':'তোলা হয়েছে','Delivered':'পৌঁছেছে','Pending':'অপেক্ষমাণ','Accepted':'গৃহীত',
+ 'Truck requested':'ট্রাক অনুরোধ','In transit':'পথে','Features':'সুবিধাসমূহ','Supply chain':'সরবরাহ শৃঙ্খল','Latest crops':'নতুন ফসল'
 };
-let lang=LS.getItem('agro_lang')||'en';
+let lang=LS.getItem('kh_lang')||'en';
 const t=s=>(lang==='bn'&&BN[s])||s;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function fresh(){return{users:[],listings:[],orders:[],trucks:[],log:[],seq:1}}
 function load(){try{return JSON.parse(LS.getItem(KEY))||fresh()}catch(e){return fresh()}}
-let db=load(), me=null, view='home', authTab='login', flash=null;
-const sid=SS.getItem('agro_me'); if(sid) me=db.users.find(u=>u.id===sid)||null;
+let db=load(), me=null, view='home', authTab='login', flash=null, dtab='', hTab='farmer', pendingScroll=null;
+const sid=SS.getItem('kh_me'); if(sid) me=db.users.find(u=>u.id===sid)||null;
 function save(){LS.setItem(KEY,JSON.stringify(db))}
-function nid(p){const v=p+(db.seq++);return v}
+function nid(p){return p+(db.seq++)}
 function logEv(type,detail){db.log.push({time:new Date().toISOString(),user:me?me.id:'',role:me?me.role:'',type,detail:detail||''});save()}
 function notice(kind,text){flash={kind,text}}
 async function hashPin(pin,salt){
@@ -102,6 +179,7 @@ async function hashPin(pin,salt){
 const money=n=>'৳'+Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
 const today=()=>new Date().toISOString().slice(0,10);
 const userName=id=>(db.users.find(u=>u.id===id)||{name:'?'}).name;
+const firstTab=r=>r==='farmer'?'listings':r==='buyer'?'orders':'jobs';
 
 /* ---------- actions ---------- */
 async function doRegister(f){
@@ -110,16 +188,15 @@ async function doRegister(f){
   if(pin.length<4) return notice('err','PIN must be at least 4 digits.');
   if(db.users.some(u=>u.phone===phone)) return notice('err','This phone number is already registered.');
   const u={id:nid('U'),name,phone,role,district,pin:await hashPin(pin,phone),created:new Date().toISOString()};
-  db.users.push(u); me=u; SS.setItem('agro_me',u.id); logEv('register',role);
-  view=role==='farmer'?'listings':role==='buyer'?'market':'jobs'; notice('ok','Welcome, '+name+'!');
+  db.users.push(u); me=u; SS.setItem('kh_me',u.id); logEv('register',role);
+  view='dash'; dtab=firstTab(role); notice('ok','Welcome, '+name+'!');
 }
 async function doLogin(f){
   const phone=f.phone.value.trim(), u=db.users.find(x=>x.phone===phone);
   if(!u||u.pin!==await hashPin(f.pin.value,phone)) return notice('err','Wrong phone or PIN.');
-  me=u; SS.setItem('agro_me',u.id); logEv('login');
-  view=u.role==='farmer'?'listings':u.role==='buyer'?'market':'jobs';
+  me=u; SS.setItem('kh_me',u.id); logEv('login'); view='dash'; dtab=firstTab(u.role);
 }
-function doLogout(){logEv('logout');me=null;SS.removeItem('agro_me');view='home'}
+function doLogout(){logEv('logout');me=null;SS.removeItem('kh_me');view='home';dtab=''}
 function addListing(f){
   const qty=+f.qty.value, price=+f.price.value;
   if(!(qty>0)||!(price>0)) return notice('err','Quantity and price must be positive numbers.');
@@ -136,7 +213,7 @@ function placeOrder(f,lid){
   const mode=f.truck.value, dest=f.dest.value.trim();
   if(mode==='platform'&&!dest) return notice('err','Enter a delivery destination for platform truck.');
   const o={id:nid('O'),listingId:lid,farmerId:l.farmerId,buyerId:me.id,crop:l.crop,qty,price:l.price,total:qty*l.price,refPrice:CROPS[l.crop]||null,truckMode:mode,dest:dest||'Buyer arranges',pickupDate:f.date.value||today(),status:'pending',created:new Date().toISOString()};
-  db.orders.push(o); logEv('order_placed',o.id+' '+o.crop+' '+qty+'kg'); notice('ok','Order sent to farmer for confirmation.');
+  db.orders.push(o); logEv('order_placed',o.id+' '+o.crop+' '+qty+'kg'); notice('ok','Order sent to the farmer for confirmation. Track it in your Dashboard.');
 }
 function farmerDecide(oid,ok){
   const o=db.orders.find(x=>x.id===oid); if(!o||o.farmerId!==me.id||o.status!=='pending')return;
@@ -169,11 +246,11 @@ function seedDemo(){
     mkL(F[0],'Potato',3000,29,'Shibganj');mkL(F[0],'Cauliflower',800,32,'Sherpur');
     mkL(F[1],'Tomato',1500,41,'Jhikargachha');mkL(F[1],'Brinjal',1000,46,'Sharsha');
     mkL(F[2],'Green chilli',400,100,'Islampur');mkL(F[2],'Pumpkin',2000,22,'Madarganj');
-    logEv('demo_seeded'); notice('ok','Demo accounts created. Phones: 01700000001-3 (farmers), 01800000001-2 (buyers), 01900000001-2 (transporters). PIN 1234.');
+    logEv('demo_seeded'); notice('ok','Demo accounts created (PIN 1234). Farmers: 01700000001-3 · Buyers: 01800000001-2 · Transporters: 01900000001-2.');
   })();
 }
 
-/* ---------- views ---------- */
+/* ---------- helpers ---------- */
 const STEPS=['Pending','Accepted','Truck requested','In transit','Delivered'];
 function stepIndex(s){return {pending:0,accepted:1,truck:2,transit:3,delivered:4}[s]??-1}
 function timeline(o){const i=stepIndex(o.status);
@@ -181,13 +258,139 @@ function timeline(o){const i=stepIndex(o.status);
   return '<div class="tl">'+STEPS.map((s,k)=>`<span class="${k<=i?'done':''}">${t(s)}</span>`).join('')+'</div>'}
 function refBadge(price,crop){const r=CROPS[crop]; if(!r)return''; const d=Math.round((price-r)/r*100);
   return `<span class="pill ${d>5?'o':'b'}">${d>0?'+':''}${d}% vs ref ৳${r}</span>`}
+function listingCard(l,withOrder){
+  return `<div class="card"><b>${esc(l.crop)}</b> · <span class="muted">${esc(userName(l.farmerId))}</span>
+   <div class="big">${money(l.price)}<span class="muted">/kg</span></div>${refBadge(l.price,l.crop)}
+   <div class="muted">${t('Available')}: ${l.qty} kg · ${esc(l.location)}, ${esc(l.district)}<br>Harvest ${esc(l.harvest)}${l.notes?'<br>'+esc(l.notes):''}</div>
+   ${withOrder?orderForm(l):''}</div>`}
+function orderForm(l){
+  if(!me) return `<button class="btn sm" data-go="auth">Log in as a buyer to order</button>`;
+  if(me.role!=='buyer') return `<p class="muted">Only buyer accounts can place orders.</p>`;
+  return `<form data-order="${l.id}"><div class="row"><div><label>${t('Quantity (kg)')}</label><input name="qty" type="number" min="1" max="${l.qty}" required></div>
+   <div><label>${t('Pickup date')}</label><input name="date" type="date" value="${today()}"></div></div>
+   <label>Transport</label><select name="truck"><option value="platform">${t('Request platform truck')}</option><option value="own">${t('I arrange my own truck')}</option></select>
+   <label>${t('Delivery destination')}</label><input name="dest" placeholder="e.g. Karwan Bazar, Dhaka">
+   <button class="btn sm" style="margin-top:10px">${t('Place order')}</button></form>`}
 
-function vHome(){return `
-<div class="hero"><h2>🌾 KrishokerHaat<br><span style="font-size:22px;font-weight:600">কৃষকের হাট</span></h2><p class="muted">${t('Farmer-to-wholesale buyer marketplace (research prototype)')}</p></div>
-<div class="banner">Research prototype for an MSc thesis demonstration. Data stays in this browser. Reference prices are sample values, not real market prices.</div>
-<div class="grid">
- <div class="card">
-  <div class="tabs"><button id="tLogin" class="${authTab==='login'?'on':''}">${t('Login')}</button><button id="tReg" class="${authTab==='reg'?'on':''}">${t('Register')}</button></div>
+/* ---------- PUBLIC PAGES ---------- */
+function vHome(){
+  const farmers=db.users.filter(u=>u.role==='farmer').length, open=db.listings.filter(l=>l.status==='open'&&l.qty>0);
+  const kg=open.reduce((s,l)=>s+l.qty,0), latest=open.slice(-4).reverse();
+  const how={
+   farmer:[['Register','Create a free account with your mobile number and district.'],['List your crop','Add the crop, quantity, harvest date and the price you expect.'],['Get direct orders','Wholesale buyers send orders. You accept the ones you like.'],['Truck picks it up','A truck is matched to your pickup point. Follow the status until delivery.']],
+   buyer:[['Register','Create a buyer account for your business.'],['Browse the market','Filter by crop and district and compare each price with the reference price.'],['Order directly','Choose quantity, pickup date and destination. No extra layers.'],['Arrange transport','Request a platform truck, or arrange your own, and track delivery.']],
+   transporter:[['Register','Add your truck service and base district.'],['See open requests','Pickup, destination, crop and weight, all in one list.'],['Accept a job','Fill your return trips and reduce empty running.'],['Update status','Mark picked up and delivered so everyone can follow.']]
+  }[hTab];
+  return `
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <div class="bn">কৃষকের হাট</div>
+   <h1>${t('Sell directly. Earn fairly.')}</h1>
+   <p>${t('A cooperative digital marketplace that connects farmers, transport providers and city wholesale buyers, with fewer layers in between.')}</p>
+   <div class="btns"><button class="btn sun" data-go="auth" data-tab="reg">${t('Register as a farmer')}</button><button class="btn ghost" data-go="market">${t('Browse crops')}</button></div>
+  </div>
+  <div class="chipcard"><h3>The proposed chain</h3>
+   <ul class="flow"><li>Farmers list crops</li><li>Village collection centers</li><li>Digital marketplace</li><li>Transport matching</li><li>City wholesalers and institutional buyers</li></ul></div>
+ </div>
+ <svg class="field" viewBox="0 0 1200 150" preserveAspectRatio="none"><path d="M0 70 C200 20 400 110 600 60 C800 10 1000 100 1200 50 L1200 150 L0 150Z" fill="#86c07a"/><path d="M0 100 C250 60 450 130 700 90 C900 55 1050 120 1200 85 L1200 150 L0 150Z" fill="#f7faf8"/></svg>
+</section>
+<div class="wrap"><div class="stats">
+ <div class="stat"><b>${farmers}</b><span>${t('Farmers')}</span></div>
+ <div class="stat"><b>${open.length}</b><span>${t('Open listings')}</span></div>
+ <div class="stat"><b>${kg.toLocaleString('en-US')}</b><span>${t('Kg available')}</span></div>
+ <div class="stat"><b>${db.orders.length}</b><span>${t('Orders placed')}</span></div>
+</div><p class="sec-note">Live numbers from this prototype's own data (not real market statistics).</p></div>
+
+<section class="s" id="problem"><div class="wrap two">
+ <div><div class="eyebrow">The problem</div><h2>Farmers grow it. Others keep the margin.</h2>
+  <p class="lead" style="margin-bottom:0">Smallholder farmers in Bangladesh often struggle to transport and sell crops at fair prices. Poor logistics, limited storage and weak market access push them to sell to local intermediaries, who keep a large share of the final price. This is worst for perishable crops that must sell quickly after harvest.</p></div>
+ <div class="card"><h3>What KrishokerHaat changes</h3><ul class="clean">
+  <li>✔ Farmers set their own listing price</li><li>✔ Buyers see supply and prices directly</li><li>✔ Transport is matched, not guessed</li><li>✔ Everyone sees the order status</li></ul></div>
+</div></section>
+
+<section class="s alt" id="how"><div class="wrap">
+ <div class="eyebrow">${t('How it works')}</div><h2>Four simple steps</h2>
+ <div class="tabs"><button data-h="farmer" class="${hTab==='farmer'?'on':''}">${t('Farmer')}</button><button data-h="buyer" class="${hTab==='buyer'?'on':''}">${t('Wholesale buyer')}</button><button data-h="transporter" class="${hTab==='transporter'?'on':''}">${t('Transport provider')}</button></div>
+ <div class="steps">${how.map(([h,p])=>`<div class="step"><h4>${h}</h4><p>${p}</p></div>`).join('')}</div>
+</div></section>
+
+<section class="s" id="features"><div class="wrap">
+ <div class="eyebrow">${t('Features')}</div><h2>Everything the chain needs, in one place</h2>
+ <p class="lead">Each feature is labelled honestly: <b>Prototype</b> means you can try it on this site today; <b>Planned</b> means it is designed in the thesis but not built yet.</p>
+ <div class="grid">
+  <div class="card"><span class="ico">🧺</span><h3>Digital marketplace</h3><p>Farmer and buyer registration, crop listings with quantity, harvest date and price, direct ordering.</p><span class="tag live">Prototype</span></div>
+  <div class="card"><span class="ico">🚚</span><h3>Transport matching</h3><p>Buyers request a truck for an accepted order. Transporters see open jobs and accept them.</p><span class="tag live">Prototype</span></div>
+  <div class="card"><span class="ico">💹</span><h3>Price transparency</h3><p>Each listing shows how its price compares with a reference market price.</p><span class="tag live">Prototype (sample prices)</span></div>
+  <div class="card"><span class="ico">📍</span><h3>GPS-based tracking</h3><p>Real-time vehicle monitoring, delivery tracking and route visibility.</p><span class="tag plan">Planned</span></div>
+  <div class="card"><span class="ico">🤖</span><h3>AI-based services</h3><p>Crop price prediction, demand forecasting and weather monitoring.</p><span class="tag plan">Planned</span></div>
+  <div class="card"><span class="ico">❄️</span><h3>Storage and logistics support</h3><p>Village collection centers, cold-storage integration and warehousing support.</p><span class="tag plan">Planned</span></div>
+ </div>
+</div></section>
+
+<section class="s alt" id="chain"><div class="wrap">
+ <div class="eyebrow">${t('Supply chain')}</div><h2>The proposed supply chain</h2>
+ <p class="lead">The platform shortens the path between the field and the city market.</p>
+ <div class="chain">
+  <div class="node">Farmers<small>grow and list</small></div><div class="arrow">→</div>
+  <div class="node new">Village collection centers<small>aggregate small lots</small></div><div class="arrow">→</div>
+  <div class="node new">Digital marketplace<small>KrishokerHaat</small></div><div class="arrow">→</div>
+  <div class="node new">Transport matching<small>trucks to orders</small></div><div class="arrow">→</div>
+  <div class="node">City wholesalers<small>and institutional buyers</small></div><div class="arrow">→</div>
+  <div class="node">Retailers</div><div class="arrow">→</div><div class="node">Consumers</div>
+ </div>
+ <p class="sec-note">Highlighted blocks are the parts this thesis designs.</p>
+</div></section>
+
+${latest.length?`<section class="s"><div class="wrap"><div class="eyebrow">${t('Latest crops')}</div><h2>Fresh from the fields</h2>
+ <div class="grid">${latest.map(l=>listingCard(l,false)).join('')}</div>
+ <button class="btn" data-go="market">See all crops</button></div></section>`:`<section class="s"><div class="wrap"><div class="eyebrow">${t('Latest crops')}</div><h2>Try the prototype</h2>
+ <p class="lead">No crops are listed yet. Load sample farmers, buyers and truck owners to see the full flow in one minute.</p>
+ <button class="btn" id="seed">Load demo data</button> <button class="btn sec" data-go="auth">Register your own account</button></div></section>`}
+
+<section class="s dark" id="research"><div class="wrap">
+ <div class="eyebrow" style="color:#ffe9b8">${t('Research')}</div><h2>About the research</h2>
+ <p class="lead"><b>Design and Evaluation of a Cooperative-Based Digital Crop Aggregation and Transportation System for Smallholder Farmers in Bangladesh.</b><br>${esc(SITE.program)} · ${esc(SITE.institute)}</p>
+ <div class="two"><div><h3 style="color:#ffe9b8;margin-top:0">Objectives</h3>
+  <ol class="obj" style="color:#1b2a22;background:#fff;border-radius:14px;padding:6px 18px">
+   <li>Investigate transportation and marketing challenges faced by smallholder farmers.</li>
+   <li>Analyze the role of intermediaries in the agricultural supply chain.</li>
+   <li>Design a platform for crop aggregation, transportation matching and direct market linkage.</li>
+   <li>Evaluate the potential impact on farmer income, transport efficiency and market access.</li>
+   <li>Examine the factors influencing adoption of the platform.</li></ol></div>
+  <div><h3 style="color:#ffe9b8;margin-top:0">Methods</h3>
+   <div class="method"><span>Expert panels</span><span>Delphi technique</span><span>Cross-impact analysis</span><span>Structural decomposition</span><span>Morphological analysis</span><span>Technology readiness assessment</span><span>Risk analysis</span><span>Stakeholder interviews</span></div>
+   <p style="margin-top:16px;color:#cfe6d8"><b>Status:</b> early prototype (laboratory-level readiness). Real prices, GPS, payments and a field pilot are future work.</p></div></div>
+</div></section>
+
+<section class="s" id="contact"><div class="wrap two">
+ <div><div class="eyebrow">${t('Contact')}</div><h2>Take part or get in touch</h2>
+  <p class="lead">Farmers, traders, transporters and experts are welcome to share their views for the research.</p>
+  <ul class="clean"><li><b>Researcher:</b> ${esc(SITE.researcher)}</li><li><b>Supervisor:</b> ${esc(SITE.supervisor)}</li><li><b>Email:</b> ${esc(SITE.email)}</li><li><b>Phone:</b> ${esc(SITE.phone)}</li></ul></div>
+ <div class="card"><h3>Privacy note</h3><p>This is a research prototype. Information you enter stays in your own browser. Do not enter real bank details or passwords you use elsewhere.</p></div>
+</div></section>`;
+}
+
+function vMarket(){
+  const q=(window._q||'').toLowerCase(), dsel=window._d||'';
+  const L=db.listings.filter(l=>l.status==='open'&&l.qty>0&&(!q||l.crop.toLowerCase().includes(q))&&(!dsel||l.district===dsel));
+  return `<div class="wrap page"><h2>${t('Marketplace')}</h2>
+  ${!db.listings.length?'<div class="banner">No crops yet. Go to Home → Load demo data, or log in as a farmer and add one.</div>':''}
+  <div class="card" style="margin-bottom:14px"><div class="row"><div><label>${t('Search crop')}</label><input id="q" value="${esc(window._q||'')}"></div>
+  <div><label>${t('District')}</label><select id="d"><option value="">${t('All districts')}</option>${DISTRICTS.map(d=>`<option ${d===dsel?'selected':''}>${d}</option>`).join('')}</select></div></div></div>
+  <div class="grid">${L.map(l=>listingCard(l,true)).join('')||'<p class="muted">No open listings match.</p>'}</div></div>`}
+
+function vPrices(){
+  const rows=Object.entries(CROPS).map(([c,p])=>{
+    const L=db.listings.filter(l=>l.crop===c&&l.status==='open'&&l.qty>0);
+    const avg=L.length?L.reduce((s,l)=>s+l.price,0)/L.length:null;
+    return `<tr><td>${esc(c)}</td><td>${money(p)}</td><td>${avg?money(avg):'—'}</td><td>${L.length}</td></tr>`}).join('');
+  return `<div class="wrap page"><h2>${t('Prices')} (BDT/kg)</h2>
+  <div class="banner">Reference prices are sample placeholders, not real market prices. Replace the CROPS table in the code with DAM/TCB wholesale prices.</div>
+  <div class="card"><table><tr><th>Crop</th><th>Reference (sample)</th><th>Avg listed price</th><th>Open listings</th></tr>${rows}</table></div></div>`}
+
+function vAuth(){return `<div class="wrap page"><div class="card authbox">
+  <div class="authtabs"><button data-auth="login" class="${authTab==='login'?'on':''}">${t('Login')}</button><button data-auth="reg" class="${authTab==='reg'?'on':''}">${t('Register')}</button></div>
   ${authTab==='login'?`
   <form id="fLogin"><label>${t('Phone number')}</label><input name="phone" inputmode="numeric" placeholder="01XXXXXXXXX" required>
   <label>${t('PIN (4+ digits)')}</label><input name="pin" type="password" required><button class="btn">${t('Login')}</button></form>`:`
@@ -196,16 +399,14 @@ function vHome(){return `
   <div class="row"><div><label>${t('I am a')}</label><select name="role"><option value="farmer">${t('Farmer')}</option><option value="buyer">${t('Wholesale buyer')}</option><option value="transporter">${t('Transport provider')}</option></select></div>
   <div><label>${t('District')}</label><select name="district">${DISTRICTS.map(d=>`<option>${d}</option>`).join('')}</select></div></div>
   <label>${t('PIN (4+ digits)')}</label><input name="pin" type="password" required><button class="btn">${t('Register')}</button></form>`}
- </div>
- <div class="card"><h3>${t('Demo accounts (PIN 1234)')}</h3>
-  <p class="muted">Load sample farmers, buyers and truck owners with listings so you can show the full flow in one minute.</p>
-  <button class="btn sec" id="seed">Load demo data</button>
-  <p class="muted" style="margin-top:12px">Farmer 01700000001 · Buyer 01800000001 · Transporter 01900000001</p></div>
-</div>`}
+  <hr style="border:0;border-top:1px solid var(--b);margin:18px 0">
+  <p class="muted"><b>Try the demo:</b> load sample accounts (PIN 1234), then log in with farmer 01700000001, buyer 01800000001 or transporter 01900000001.</p>
+  <button class="btn sec sm" id="seed">Load demo data</button></div></div>`}
 
-function vListings(){
+/* ---------- DASHBOARD ---------- */
+function dListings(){
   const mine=db.listings.filter(l=>l.farmerId===me.id);
-  return `<div class="card"><h3>${t('Add a crop listing')}</h3><form id="fList">
+  return `<div class="card" style="margin-bottom:14px"><h3>${t('Add a crop listing')}</h3><form id="fList">
   <div class="row3"><div><label>${t('Crop')}</label><select name="crop">${Object.keys(CROPS).map(c=>`<option>${c}</option>`).join('')}</select></div>
   <div><label>${t('Quantity (kg)')}</label><input name="qty" type="number" min="1" required></div>
   <div><label>${t('Your price (BDT/kg)')}</label><input name="price" type="number" min="1" step="0.5" required></div></div>
@@ -219,47 +420,25 @@ function vListings(){
    <div class="muted">${t('Available')}: ${l.qty} / ${l.qty0} kg<br>${esc(l.location)}, ${esc(l.district)}<br>Harvest ${esc(l.harvest)}</div>
    <button class="btn sm red" data-del="${l.id}">Remove</button></div>`).join('')||'<p class="muted">No listings yet.</p>'}</div>`}
 
-function vMarket(){
-  const q=(window._q||'').toLowerCase(), dsel=window._d||'';
-  let L=db.listings.filter(l=>l.status==='open'&&l.qty>0&&(!q||l.crop.toLowerCase().includes(q))&&(!dsel||l.district===dsel));
-  return `<div class="card"><div class="row"><div><label>${t('Search crop')}</label><input id="q" value="${esc(window._q||'')}"></div>
-  <div><label>${t('District')}</label><select id="d"><option value="">${t('All districts')}</option>${DISTRICTS.map(d=>`<option ${d===dsel?'selected':''}>${d}</option>`).join('')}</select></div></div></div>
-  <div class="grid">${L.map(l=>`<div class="card"><b>${esc(l.crop)}</b> · <span class="muted">${esc(userName(l.farmerId))}</span>
-   <div class="big">${money(l.price)}<span class="muted">/kg</span></div>${refBadge(l.price,l.crop)}
-   <div class="muted">${t('Available')}: ${l.qty} kg · ${esc(l.location)}, ${esc(l.district)}<br>Harvest ${esc(l.harvest)}${l.notes?'<br>'+esc(l.notes):''}</div>
-   ${me.role==='buyer'?`<form data-order="${l.id}"><div class="row"><div><label>${t('Quantity (kg)')}</label><input name="qty" type="number" min="1" max="${l.qty}" required></div>
-   <div><label>${t('Pickup date')}</label><input name="date" type="date" value="${today()}"></div></div>
-   <label>Transport</label><select name="truck"><option value="platform">${t('Request platform truck')}</option><option value="own">${t('I arrange my own truck')}</option></select>
-   <label>${t('Delivery destination')}</label><input name="dest" placeholder="e.g. Karwan Bazar, Dhaka">
-   <button class="btn">${t('Place order')}</button></form>`:''}</div>`).join('')||'<p class="muted">No open listings match.</p>'}</div>`}
-
-function vOrders(){
+function dOrders(){
   const O=db.orders.filter(o=>me.role==='farmer'?o.farmerId===me.id:o.buyerId===me.id).slice().reverse();
   return `<h3>${t('Orders')} (${O.length})</h3>`+(O.map(o=>{
     const other=me.role==='farmer'?'Buyer: '+userName(o.buyerId):'Farmer: '+userName(o.farmerId);
     const j=db.trucks.find(x=>x.orderId===o.id);
-    return `<div class="card"><b>${esc(o.crop)}</b> ${o.qty} kg @ ${money(o.price)} = <b>${money(o.total)}</b> ${refBadge(o.price,o.crop)}
+    return `<div class="card" style="margin-bottom:12px"><b>${esc(o.crop)}</b> ${o.qty} kg @ ${money(o.price)} = <b>${money(o.total)}</b> ${refBadge(o.price,o.crop)}
     <div class="muted">${esc(other)} · ${o.truckMode==='platform'?'Platform truck → '+esc(o.dest):'Buyer arranges truck'} · ${esc(o.pickupDate)}</div>
     ${timeline(o)}${j?`<div class="muted">Truck: ${j.transporterId?esc(userName(j.transporterId)):'waiting for a transporter'} (${esc(j.status)}). Route: ${esc(j.from)} → ${esc(j.to)}. <i>Tracking is simulated by status updates in this prototype.</i></div>`:''}
     ${me.role==='farmer'&&o.status==='pending'?`<button class="btn sm" data-acc="${o.id}">${t('Accept')}</button><button class="btn sm red" data-rej="${o.id}">${t('Reject')}</button>`:''}
     ${me.role==='buyer'&&o.status==='accepted'?`<button class="btn sm" data-recv="${o.id}">Mark received</button>`:''}</div>`}).join('')||'<p class="muted">No orders yet.</p>')}
 
-function vJobs(){
+function dJobs(){
   const open=db.trucks.filter(j=>j.status==='open'), mine=db.trucks.filter(j=>j.transporterId===me.id);
   const card=(j,btn)=>`<div class="card"><b>${esc(j.crop)}</b> ${j.qty} kg <span class="pill b">${esc(j.status)}</span>
    <div class="muted">${esc(j.from)} → ${esc(j.to)}<br>Pickup ${esc(j.date)}</div>${btn}</div>`;
   return `<h3>Open requests (${open.length})</h3><div class="grid">${open.map(j=>card(j,`<button class="btn sm" data-job="${j.id}">${t('Accept job')}</button>`)).join('')||'<p class="muted">No open requests.</p>'}</div>
   <h3>My jobs (${mine.length})</h3><div class="grid">${mine.map(j=>card(j,j.status==='assigned'?`<button class="btn sm" data-job="${j.id}">${t('Picked up')}</button>`:j.status==='transit'?`<button class="btn sm" data-job="${j.id}">${t('Delivered')}</button>`:'')).join('')||'<p class="muted">None yet.</p>'}</div>`}
 
-function vPrices(){
-  const rows=Object.entries(CROPS).map(([c,p])=>{
-    const L=db.listings.filter(l=>l.crop===c&&l.status==='open'&&l.qty>0);
-    const avg=L.length?L.reduce((s,l)=>s+l.price,0)/L.length:null;
-    return `<tr><td>${esc(c)}</td><td>${money(p)}</td><td>${avg?money(avg):'—'}</td><td>${L.length}</td></tr>`}).join('');
-  return `<div class="banner">Reference prices are placeholders. Replace the CROPS table in this file with real DAM/TCB wholesale prices for your thesis.</div>
-  <div class="card"><h3>${t('Prices')} (BDT/kg)</h3><table><tr><th>Crop</th><th>Reference (sample)</th><th>Avg listed price</th><th>Open listings</th></tr>${rows}</table></div>`}
-
-function vResearch(){
+function dResearch(){
   const roles=r=>db.users.filter(u=>u.role===r).length, acc=db.orders.filter(o=>!['pending','rejected'].includes(o.status)).length;
   const withRef=db.orders.filter(o=>o.refPrice);
   const avgGap=withRef.length?Math.round(withRef.reduce((s,o)=>s+(o.price-o.refPrice)/o.refPrice*100,0)/withRef.length):null;
@@ -271,58 +450,77 @@ function vResearch(){
   <tr><td>Truck requests / delivered</td><td>${db.trucks.length} / ${db.trucks.filter(j=>j.status==='delivered').length}</td></tr>
   <tr><td>Avg order price vs reference</td><td>${avgGap===null?'—':(avgGap>0?'+':'')+avgGap+'%'}</td></tr>
   <tr><td>Logged events</td><td>${db.log.length}</td></tr></table>
-  <p class="muted">Use this for your prototype test (Roadmap Step 8C): task completion and event timestamps. It demonstrates usability only, not income impact.</p>
-  <button class="btn sec" id="csv">Download event log (CSV)</button> <button class="btn sec" id="json">Download all data (JSON)</button>
-  <button class="btn red" id="reset">Delete all data</button></div>`}
+  <p class="muted">Use this for your prototype test: task completion and event timestamps. It demonstrates usability only, not income impact.</p>
+  <button class="btn sec sm" id="csv">Download event log (CSV)</button> <button class="btn sec sm" id="json">Download all data (JSON)</button>
+  <button class="btn red sm" id="reset">Delete all data</button></div>`}
+
+const DTABS={farmer:[['listings','My listings'],['orders','Orders'],['research','Research data']],
+ buyer:[['orders','Orders'],['research','Research data']],transporter:[['jobs','Truck jobs'],['research','Research data']]};
+function vDash(){
+  if(!me) return vAuth();
+  const body={listings:dListings,orders:dOrders,jobs:dJobs,research:dResearch}[dtab]||(()=>'');
+  return `<div class="wrap page"><h2>${t('Dashboard')} <span class="muted" style="font-weight:400">· ${esc(me.name)} · ${t(me.role==='farmer'?'Farmer':me.role==='buyer'?'Wholesale buyer':'Transport provider')}</span></h2>${body()}</div>`}
 
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 
 /* ---------- render ---------- */
-const NAV={farmer:[['listings','My listings'],['orders','Orders'],['market','Market'],['prices','Prices'],['research','Research data']],
- buyer:[['market','Market'],['orders','Orders'],['prices','Prices'],['research','Research data']],
- transporter:[['jobs','Truck jobs'],['prices','Prices'],['research','Research data']]};
 function render(){
-  document.getElementById('tag').textContent=t('Farmer-to-wholesale buyer marketplace (research prototype)');
   document.getElementById('langBtn').textContent=lang==='bn'?'English':'বাংলা';
-  document.getElementById('who').textContent=me?`${me.name} · ${t(me.role==='farmer'?'Farmer':me.role==='buyer'?'Wholesale buyer':'Transport provider')}`:'';
-  const nav=document.getElementById('nav');
-  nav.innerHTML=me?NAV[me.role].map(([k,l])=>`<button data-v="${k}" class="${view===k?'on':''}">${t(l)}</button>`).join('')+`<button data-v="out" style="margin-left:auto">${t('Logout')}</button>`:'';
-  const app=document.getElementById('app'); let h='';
-  if(flash){h+=`<div class="msg ${flash.kind}">${esc(flash.text)}</div>`;flash=null}
-  if(!me)h+=vHome(); else h+=({listings:vListings,market:vMarket,orders:vOrders,jobs:vJobs,prices:vPrices,research:vResearch}[view]||vHome)();
-  app.innerHTML=h;
+  const nav=[['home','Home'],['how','How it works'],['market','Marketplace'],['prices','Prices'],['research','Research'],['contact','Contact']];
+  document.getElementById('menu').innerHTML=nav.map(([k,l])=>`<button data-go="${k}" class="${view===k?'on':''}">${t(l)}</button>`).join('')+
+    (me?`<button data-go="dash" class="cta">${t('Dashboard')}</button><button data-go="out">${t('Logout')}</button>`:`<button data-go="auth" class="cta">${t('Login / Register')}</button>`);
+  const sub=document.getElementById('subnav');
+  if(me&&view==='dash'){sub.style.display='';document.getElementById('subbar').innerHTML=DTABS[me.role].map(([k,l])=>`<button data-dt="${k}" class="${dtab===k?'on':''}">${t(l)}</button>`).join('')}
+  else sub.style.display='none';
+  let h=''; if(flash){h+=`<div class="wrap"><div class="msg ${flash.kind}">${esc(flash.text)}</div></div>`;flash=null}
+  h+=({home:vHome,market:vMarket,prices:vPrices,auth:vAuth,dash:vDash}[view]||vHome)();
+  document.getElementById('app').innerHTML=h;
+  document.getElementById('foot').innerHTML=`<div class="wrap"><div class="fg">
+   <div><h4>🌾 KrishokerHaat · কৃষকের হাট</h4><p>A cooperative digital marketplace linking smallholder farmers, transport providers and wholesale buyers in Bangladesh.</p></div>
+   <div><h4>Explore</h4><ul class="clean"><li><a href="#" data-go="market">Marketplace</a></li><li><a href="#" data-go="prices">Prices</a></li><li><a href="#" data-go="how">How it works</a></li></ul></div>
+   <div><h4>Research</h4><ul class="clean"><li>${esc(SITE.researcher)}</li><li>${esc(SITE.program)}</li><li>${esc(SITE.institute)}</li></ul></div></div>
+   <div class="fine">© ${SITE.year} KrishokerHaat. Academic research prototype. Sample prices and demo accounts are not real. Data is stored in your browser only.</div></div>`;
+  if(pendingScroll){const e=document.getElementById(pendingScroll);pendingScroll=null;if(e)e.scrollIntoView({behavior:'smooth'});}
+  else if(!window._keep) window.scrollTo(0,0);
+  window._keep=false;
 }
-function rerender(){render()}
-
+function go(k,tab){
+  if(k==='out'){doLogout();return render()}
+  if(['how','research','contact'].includes(k)){view='home';pendingScroll=({how:'how',research:'research',contact:'contact'})[k];return render()}
+  if(k==='dash'&&!me){view='auth';return render()}
+  if(k==='dash'&&!dtab)dtab=firstTab(me.role);
+  if(k==='auth'&&tab)authTab=tab; if(k==='auth'&&me){view='dash';return render()}
+  view=k; render();
+}
 document.addEventListener('click',async e=>{
+  const a=e.target.closest('a[data-go]'); if(a){e.preventDefault();return go(a.dataset.go)}
+  if(e.target.closest('#goHome')){return go('home')}
   const b=e.target.closest('button'); if(!b)return;
-  if(b.id==='langBtn'){lang=lang==='bn'?'en':'bn';LS.setItem('agro_lang',lang);return render()}
-  if(b.dataset.v){ if(b.dataset.v==='out')doLogout(); else view=b.dataset.v; return render()}
-  if(b.id==='tLogin'){authTab='login';return render()} if(b.id==='tReg'){authTab='reg';return render()}
+  if(b.id==='langBtn'){lang=lang==='bn'?'en':'bn';LS.setItem('kh_lang',lang);window._keep=true;return render()}
+  if(b.dataset.go)return go(b.dataset.go,b.dataset.tab);
+  if(b.dataset.h){hTab=b.dataset.h;window._keep=true;return render()}
+  if(b.dataset.auth){authTab=b.dataset.auth;return render()}
+  if(b.dataset.dt){dtab=b.dataset.dt;return render()}
   if(b.id==='seed'){await seedDemo();return render()}
-  if(b.dataset.del){delListing(b.dataset.del);return render()}
-  if(b.dataset.acc){farmerDecide(b.dataset.acc,true);return render()}
-  if(b.dataset.rej){farmerDecide(b.dataset.rej,false);return render()}
-  if(b.dataset.recv){buyerReceived(b.dataset.recv);return render()}
-  if(b.dataset.job){jobStep(b.dataset.job);return render()}
+  if(b.dataset.del){delListing(b.dataset.del);window._keep=true;return render()}
+  if(b.dataset.acc){farmerDecide(b.dataset.acc,true);window._keep=true;return render()}
+  if(b.dataset.rej){farmerDecide(b.dataset.rej,false);window._keep=true;return render()}
+  if(b.dataset.recv){buyerReceived(b.dataset.recv);window._keep=true;return render()}
+  if(b.dataset.job){jobStep(b.dataset.job);window._keep=true;return render()}
   if(b.id==='csv'){const rows=[['time','user','role','type','detail'],...db.log.map(r=>[r.time,r.user,r.role,r.type,r.detail])];
     download('krishokerhaat_event_log.csv',rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
   if(b.id==='json'){download('krishokerhaat_data.json',JSON.stringify({...db,users:db.users.map(({pin,...u})=>u)},null,2),'application/json')}
-  if(b.id==='reset'&&confirm('Delete ALL prototype data in this browser? This cannot be undone.')){db=fresh();save();me=null;SS.removeItem('agro_me');view='home';render()}
+  if(b.id==='reset'&&confirm('Delete ALL prototype data in this browser? This cannot be undone.')){db=fresh();save();me=null;SS.removeItem('kh_me');view='home';render()}
 });
 document.addEventListener('submit',async e=>{
-  e.preventDefault(); const f=e.target;
+  e.preventDefault(); const f=e.target; window._keep=true;
   if(f.id==='fLogin')await doLogin(f); else if(f.id==='fReg')await doRegister(f);
   else if(f.id==='fList'){addListing(f)} else if(f.dataset.order){placeOrder(f,f.dataset.order)}
   render();
 });
-document.addEventListener('input',e=>{ if(e.target.id==='q'){window._q=e.target.value;const p=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)} });
-document.addEventListener('change',e=>{ if(e.target.id==='d'){window._d=e.target.value;render()} });
+document.addEventListener('input',e=>{ if(e.target.id==='q'){window._q=e.target.value;window._keep=true;const p=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)} });
+document.addEventListener('change',e=>{ if(e.target.id==='d'){window._d=e.target.value;window._keep=true;render()} });
 render();
 </script>
 </body>
 </html>
-
-
-
-
